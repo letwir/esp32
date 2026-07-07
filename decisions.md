@@ -6,6 +6,10 @@
 
 ## Network Config & Secret Management
 - **Decision**: `secrets.h` を作成し、そこにWi-FiのSSIDおよびPassword、さらに将来の拡張用（Gemini Grounding APIキーなど）のプレースホルダーを配置して管理する。
+- **Decision**: Wi-Fi接続時の無限フリーズを防ぐため、接続試行中は定期的に `wl_status_t` の状態変化を監視し、詳細なデバッグ理由をシリアルに出力し、30秒でタイムアウトして一度オフライン動作を継続するようにする。
+- **Decision**: 運用中の接続切れを防ぐため、`WiFi.onEvent` で切断イベント（`ARDUINO_EVENT_WIFI_STA_DISCONNECTED`）をフックし、自動的に `WiFi.begin` を呼び出して再接続を試みるようにする。
+
+
 
 ## Web Server Details
 - **Decision**: `WebServer.h` を使用し、ポート `80` で動作させる。

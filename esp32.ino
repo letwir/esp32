@@ -71,8 +71,23 @@ void handleRoot() {
   server.send(200, "text/html", html);
 }
 
+void WiFiEvent(WiFiEvent_t event) {
+  switch (event) {
+    case ARDUINO_EVENT_WIFI_STA_DISCONNECTED:
+      Serial.println("\nWiFi connection lost! Attempting to reconnect...");
+      WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
+      break;
+    default:
+      break;
+  }
+}
+
 void setup() {
   Serial.begin(115200);
+
+  // WiFi接続維持用のイベントハンドラ登録
+  WiFi.onEvent(WiFiEvent);
+
 
   // I2Cの開始
   Wire.begin();
@@ -95,19 +110,57 @@ void setup() {
   Serial.print("Connecting to ");
   Serial.println(WIFI_SSID);
   WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
-  while (WiFi.status() != WL_CONNECTED) {
-    delay(500);
-    Serial.print(".");
-  }
-  Serial.println("\nWiFi connected.");
-  Serial.print("IP Address: ");
-  Serial.println(WiFi.localIP());
 
-  // Web Serverの設定
-  server.on("/", handleRoot);
-  server.on("/metrics", handleMetrics);
-  server.begin();
-  Serial.println("HTTP server started.");
+  unsigned long startAttemptTime = millis();
+  const unsigned long connectionTimeout = 30000; // 30秒タイムアウト
+  wl_status_t lastStatus = (wl_status_t)-1;
+
+  while (WiFi.status() != WL_CONNECTED && millis() - startAttemptTime < connectionTimeout) {
+    wl_status_t currentStatus = WiFi.status();
+    if (currentStatus != lastStatus) {
+      Serial.println();
+      Serial.print("WiFi Status Changed: ");
+      switch (currentStatus) {
+        case WL_NO_SSID_AVAIL:
+          Serial.println("WL_NO_SSID_AVAIL (SSIDが見つかりません/周波数帯要確認)");
+          break;
+        case WL_CONNECT_FAILED:
+          Serial.println("WL_CONNECT_FAILED (接続失敗/パスワード誤り)");
+          break;
+        case WL_CONNECTION_LOST:
+          Serial.println("WL_CONNECTION_LOST (接続切断)");
+          break;
+        case WL_DISCONNECTED:
+          Serial.println("WL_DISCONNECTED (未接続)");
+          break;
+        case WL_IDLE_STATUS:
+          Serial.println("WL_IDLE_STATUS (待機中)");
+          break;
+        default:
+          Serial.print("Status: ");
+          Serial.println(currentStatus);
+          break;
+      }
+      lastStatus = currentStatus;
+    }
+    Serial.print(".");
+    delay(500);
+  }
+
+  if (WiFi.status() == WL_CONNECTED) {
+    Serial.println("\nWiFi connected.");
+    Serial.print("IP Address: ");
+    Serial.println(WiFi.localIP());
+
+    // Web Serverの設定
+    server.on("/", handleRoot);
+    server.on("/metrics", handleMetrics);
+    server.begin();
+    Serial.println("HTTP server started.");
+  } else {
+    Serial.println("\nWiFi connection failed or timed out.");
+    Serial.println("Running in offline mode. Web Server is NOT started.");
+  }
 }
 
 void loop() {
