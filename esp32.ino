@@ -4,11 +4,8 @@
 #include <Wire.h>
 #include <Adafruit_BME280.h>
 #include <BH1750.h>
-
+#include "secrets.h"
 #include "config.h"
-#include "sensor.h"
-#include "wifi.h"
-#include "exporter.h"
 
 void setup() {
 #if DEBUG_SERIAL

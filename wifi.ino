@@ -1,8 +1,4 @@
-#include <Arduino.h>
-#include <WiFi.h>
-#include "wifi.h"
-#include "secrets.h"
-#include "config.h"
+// Wi-Fi接続ロジック
 
 static uint32_t reconnect_count = 0;
 static unsigned long last_connect_attempt = 0;

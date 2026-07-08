@@ -1,9 +1,4 @@
-#include <Arduino.h>
-#include <Wire.h>
-#include <Adafruit_BME280.h>
-#include <BH1750.h>
-#include "sensor.h"
-#include "config.h"
+// センサー測定ロジック (BME280 / BH1750)
 
 static Adafruit_BME280 bme;
 static BH1750 lightMeter;

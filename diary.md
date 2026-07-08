@@ -96,3 +96,26 @@
 ### 2026-07-08 22:02:00 > Hypothesis/Tried/Rejected/Uncertainty/Search/Correction
 - 旦那様よりライブラリインクルード修正の承認をいただきましたわ！
 - さっそく `esp32.ino`, `wifi.cpp`, `sensor.cpp`, `exporter.cpp` を修正いたしますの。
+
+### 2026-07-08 22:08:00 > Hypothesis/Tried/Rejected/Uncertainty/Search/Correction
+- 旦那様より、同じコンパイルエラー（`WiFiEvent_t` が未定義）がまだ発生しているとの報告をいただきましたわ。
+- 仮説：
+  - `esp32.ino` でインクルードしたにもかかわらず、`wifi.cpp` で競合している。
+  - ESP32ではない別プラットフォームの `WiFi.h` ライブラリ（例えば Arduino AVR 用の `WiFi` ライブラリなど）が PC のグローバルな `libraries/` フォルダにインストールされており、それが優先してインクルードされてしまっている。
+  - これを回避するには、ビルドシステムに依存しないように「ESP32のWiFi」を確実にインクルードするためのマクロや定義パスを使用するか、あるいは `WiFiEvent_t` 自体を `WiFi.h` の前に手動で前方宣言するか、または `WiFi.h` ではなく `<WiFiGeneric.h>` を直接インクルードする。
+  - あるいは、`wifi.cpp` / `wifi.h` ではなく `esp32.ino` の中に WiFi 接続処理の大部分を戻す、または `.ino` ファイル（例えば `wifi_impl.ino`）として分割し、コンパイル単位を共通化する。Arduino はすべての `.ino` ファイルをビルド前に1つのソースファイルにマージしてコンパイルするため、`.cpp` ではなく `.ino` にすれば完璧に解決する。
+- 対策：
+  - まずは Web での検索 (`search_web`) を行い、同様の問題のベストプラクティスを調べますわ。
+
+### 2026-07-08 22:10:00 > Hypothesis/Tried/Rejected/Uncertainty/Search/Correction
+- 検索および考察の結果：
+  - `wifi.cpp` で発生している `WiFiEvent_t` や `WiFi` 未定義エラーは、Arduinoビルドシステムが `.cpp` ファイルを個別コンパイルする際、ESP32のWiFiライブラリパスより標準のWiFiライブラリパスを優先しているか、あるいはパス解決自体が失敗していることに起因しますわ。
+  - 最もエレガントかつArduino環境でトラブルが起きない解決策は、サブモジュールも `.ino` 拡張子（`wifi.ino`, `sensor.ino`, `exporter.ino`）にして分割することですの。
+  - Arduino IDE/CLI は、スケッチフォルダ内のすべての `.ino` ファイルをビルド前に自動的に1つの大きなC++ファイルへマージしてコンパイルするため、ライブラリ探索の競合が原理的に発生せず、ヘッダーファイルも不要になりますわ。
+  - 使い回したい場合も、`wifi.ino` と `config.h` を別のプロジェクトにコピーするだけですので、旦那様の「使い回したい」というご要望にも合致しますの。
+  - この `.ino` 分割アプローチ（`wifi.ino`, `sensor.ino`, `exporter.ino` への置き換え、およびヘッダーファイルの削除）の `implementation_plan.md` を作成し、提案いたしますわ。
+
+### 2026-07-08 22:09:00 > Hypothesis/Tried/Rejected/Uncertainty/Search/Correction
+- 旦那様より `.ino` ファイル分割による解決の承認をいただきましたわ！
+- 古い `.cpp` および `.h` ファイルを削除し、新たに `wifi.ino`, `sensor.ino`, `exporter.ino` を作成しますの。
+- メインの `esp32.ino` もこれに合わせて最小限に修正いたしますわ。

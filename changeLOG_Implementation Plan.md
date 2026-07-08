@@ -1,35 +1,31 @@
-# ESP32 WiFi & Sensor Exporter Modularization Plan (Revised with Build Fix)
+# ESP32 WiFi & Sensor Exporter Modularization Plan (Revised to .ino splitting)
 
-WiFi接続処理・再接続ロジックをモジュール化し、センサー処理やPrometheusエクスポーター機能も分割してメインスケッチをシンプルにしますわ。
-また、ホストネーム設定やデバッグ用シリアル出力の設定を外部設定ファイル `config.h` に切り出し、再利用性とメンテナンス性を向上させますの。
-さらに、ご指定のシステム・WiFi接続情報に加え、ESP32チップ内部のリソース（CPU周波数、メモリ詳細、内蔵ダイ温度）をメトリクスに追加いたしますわ。
-Webサーバーモジュールの名称は、Prometheusメトリクス配信に特化しているため `exporter.h`/`exporter.cpp` といたしますわ。
+Arduinoビルドシステムにおけるライブラリ衝突問題を完全に解決するため、C++クラス/モジュールではなく、Arduino本来のサブスケッチ機能（`.ino` ファイル分割）を利用しますわ。
 
-## User Review Required
+Arduino IDE/CLI は、ビルド時に同一ディレクトリ内のすべての `.ino` ファイルを自動的にマージして1つの大きな cpp ファイルとしてコンパイルしますの。これにより、ライブラリのインクルードパス競合が原理的に発生しなくなり、前方宣言やヘッダーファイル（`.h`）の管理も不要になりますわ！
 
-> [!WARNING]
-> **Arduino IDEのビルドエラー対策**
-> Arduino IDE/CLIのビルドシステム（プリプロセッサ）は、メインの `.ino` ファイルに直接インクルードされていないライブラリを適切に検索・検出できない仕様になっておりますわ。
-> そのため、無関係な他アーキテクチャ用の `WiFi.h` を誤読してコンパイルエラーが発生する場合がございますの。
-> これを回避するため、メインの `esp32.ino` の先頭で明示的に `<WiFi.h>`, `<WebServer.h>`, `<Wire.h>`, `<Adafruit_BME280.h>`, `<BH1750.h>` をインクルードする設計にいたしますわ。
+もちろん、旦那様が「他のプロジェクトで再利用したい」ときには、`wifi.ino` と `config.h` をそのまま他のプロジェクトフォルダにコピーするだけで動作しますので、使い回しやすさは全く損なわれませんの。
 
 ## Proposed Changes
 
-### 0. 共通設定モジュール (config.h)
-- `WIFI_HOSTNAME`: Wi-Fi接続時のホストネーム。
-- `DEBUG_SERIAL`: シリアルデバッグ出力の有効/無効フラグ。
-- デバッグ出力マクロ: `DEBUG_PRINT`, `DEBUG_PRINTLN`, `DEBUG_PRINTF`。
+### [DELETE] ヘッダーファイル群の削除
+前方宣言やインクルード競合の元となっていたヘッダーファイルを削除いたしますの。
+- `wifi.h` (削除)
+- `sensor.h` (削除)
+- `exporter.h` (削除)
 
-### 1. WiFi モジュール (wifi.h / wifi.cpp)
-- `WiFi.onEvent()` を用いて `ARDUINO_EVENT_WIFI_STA_DISCONNECTED` を監視し、自動再接続。
-- ホストネームは `WiFi.begin` の前に設定。
+### 0. 共通設定ファイル ([config.h](file:///a:/Users/letwir/repo/esp32/config.h))
+- そのまま維持しますわ（ホスト名やデバッグフラグの定義）。
 
-### 2. センサーモジュール (sensor.h / sensor.cpp)
-- BME280 と BH1750 の初期化および測定処理を隠蔽。
+### 1. WiFi モジュール ([NEW] [wifi.ino](file:///a:/Users/letwir/repo/esp32/wifi.ino))
+- 既存の `wifi.cpp` を `.ino` 用に簡略化しますわ。
+- メインファイルとマージされるため、`WiFi.h` のインクルードパス競合が起こりませんの。
 
-### 3. エクスポーターモジュール (exporter.h / exporter.cpp)
-- `/` と `/metrics` エンドポイントの実装。
-- 追加メトリクス: WiFi接続情報、Uptime、メモリ（総量、空き、最小空き、最大割当可能）、CPU動作周波数、チップ内蔵温度。
+### 2. センサーモジュール ([NEW] [sensor.ino](file:///a:/Users/letwir/repo/esp32/sensor.ino))
+- 既存の `sensor.cpp` からヘッダーを整理しますわ。
 
-### 4. メインスケッチ (esp32.ino)
-- 初期化およびループ処理を呼び出すだけに整理。
+### 3. エクスポーターモジュール ([NEW] [exporter.ino](file:///a:/Users/letwir/repo/esp32/exporter.ino))
+- 既存 of `exporter.cpp` からヘッダーを整理しますわ。
+
+### 4. メインスケッチ ([MODIFY] [esp32.ino](file:///a:/Users/letwir/repo/esp32/esp32.ino))
+- メイン側で必要なインクルードを記述するだけで、他のサブファイルに書かれた関数（`wifi_init()` など）をヘッダーのインクルードなしで直接呼べるようになりますわ。

@@ -1,9 +1,4 @@
-#include <Arduino.h>
-#include <WebServer.h>
-#include "exporter.h"
-#include "sensor.h"
-#include "wifi.h"
-#include "config.h"
+// Prometheus Exporter (WebServer) ロジック
 
 static WebServer server(80);
 
