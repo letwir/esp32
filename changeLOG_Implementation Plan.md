@@ -1,9 +1,17 @@
-# ESP32 WiFi & Sensor Exporter Modularization Plan (Revised with Config & Chip Metrics)
+# ESP32 WiFi & Sensor Exporter Modularization Plan (Revised with Build Fix)
 
 WiFi接続処理・再接続ロジックをモジュール化し、センサー処理やPrometheusエクスポーター機能も分割してメインスケッチをシンプルにしますわ。
 また、ホストネーム設定やデバッグ用シリアル出力の設定を外部設定ファイル `config.h` に切り出し、再利用性とメンテナンス性を向上させますの。
-さらに、ご指定 of システム・WiFi接続情報に加え、ESP32チップ内部のリソース（CPU周波数、メモリ詳細、内蔵ダイ温度）をメトリクスに追加いたしますわ。
+さらに、ご指定のシステム・WiFi接続情報に加え、ESP32チップ内部のリソース（CPU周波数、メモリ詳細、内蔵ダイ温度）をメトリクスに追加いたしますわ。
 Webサーバーモジュールの名称は、Prometheusメトリクス配信に特化しているため `exporter.h`/`exporter.cpp` といたしますわ。
+
+## User Review Required
+
+> [!WARNING]
+> **Arduino IDEのビルドエラー対策**
+> Arduino IDE/CLIのビルドシステム（プリプロセッサ）は、メインの `.ino` ファイルに直接インクルードされていないライブラリを適切に検索・検出できない仕様になっておりますわ。
+> そのため、無関係な他アーキテクチャ用の `WiFi.h` を誤読してコンパイルエラーが発生する場合がございますの。
+> これを回避するため、メインの `esp32.ino` の先頭で明示的に `<WiFi.h>`, `<WebServer.h>`, `<Wire.h>`, `<Adafruit_BME280.h>`, `<BH1750.h>` をインクルードする設計にいたしますわ。
 
 ## Proposed Changes
 

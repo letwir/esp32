@@ -1,5 +1,6 @@
-#include "wifi.h"
+#include <Arduino.h>
 #include <WiFi.h>
+#include "wifi.h"
 #include "secrets.h"
 #include "config.h"
 

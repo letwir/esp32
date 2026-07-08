@@ -1,4 +1,10 @@
 #include <Arduino.h>
+#include <WiFi.h>
+#include <WebServer.h>
+#include <Wire.h>
+#include <Adafruit_BME280.h>
+#include <BH1750.h>
+
 #include "config.h"
 #include "sensor.h"
 #include "wifi.h"

@@ -85,3 +85,14 @@
 - 旦那様より実装計画の承認をいただきましたわ！
 - `task.md` を作成し、各モジュール（`config.h`, `wifi`, `sensor`, `exporter`）の実装および `esp32.ino` の上書き修正タスクを開始いたしますの。
 - まずは `config.h` を作成し、続いて `wifi.h` / `wifi.cpp` を実装いたしますわ。
+
+### 2026-07-08 22:00:00 > Hypothesis/Tried/Rejected/Uncertainty/Search/Correction
+- 旦那様からのビルドエラー報告：`wifi.cpp` で `WiFiEvent_t` や `WiFi` 等が定義されていないとのエラー。
+- 原因：Arduino IDE のビルドシステムは、メインの `.ino` ファイル（`esp32.ino`）に直接インクルードされていないライブラリを検出できず、誤って別のアーキテクチャの `WiFi.h` を読み込んでしまったか、パスが解決できなかったためと推測されますわ。
+- 対策：`esp32.ino` の先頭で明示的に `<WiFi.h>`, `<WebServer.h>`, `<Wire.h>`, `<Adafruit_BME280.h>`, `<BH1750.h>` をインクルードすることで、Arduinoのプリプロセッサに正しいESP32ライブラリパスを認識させますの。
+- また、`wifi.cpp` などでも念のため `#include <Arduino.h>` を明示的に最初に呼ぶようにしておきますわ。
+- まず `implementation_plan.md` を更新し、その後にファイルを修正いたしますわ。
+
+### 2026-07-08 22:02:00 > Hypothesis/Tried/Rejected/Uncertainty/Search/Correction
+- 旦那様よりライブラリインクルード修正の承認をいただきましたわ！
+- さっそく `esp32.ino`, `wifi.cpp`, `sensor.cpp`, `exporter.cpp` を修正いたしますの。

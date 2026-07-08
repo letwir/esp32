@@ -2,10 +2,10 @@
 #define CONFIG_H
 
 // Wi-Fi ホストネーム設定
-#define WIFI_HOSTNAME "esp32-room-monitor"
+#define WIFI_HOSTNAME "esp32-room"
 
 // シリアルデバッグ出力の設定 (1: 有効, 0: 無効)
-#define DEBUG_SERIAL 1
+#define DEBUG_SERIAL 0
 
 // デバッグ用出力マクロ
 #if DEBUG_SERIAL
