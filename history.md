@@ -6,10 +6,4 @@
 ### 2026-07-08 05:45:18 > Info/Analyze WiFi Analyzer screenshot and confirm 5GHz band issue
 ### 2026-07-08 05:52:22 > Testing/Verify successful metric outputs (temperature, humidity, pressure, illuminance) from Prometheus endpoint
 ### 2026-07-08 06:09:43 > Bugfix/Update esp32.ino with WiFi automatic reconnection logic using event handlers
-
-
-
-
-
-
-
+### 2026-07-08 21:44:00 > Refactoring/Modularize WiFi connection, sensors, WebServer and add config.h and system metrics/config.h, wifi.h, wifi.cpp, sensor.h, sensor.cpp, exporter.h, exporter.cpp, esp32.ino

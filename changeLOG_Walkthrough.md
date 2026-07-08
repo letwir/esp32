@@ -1,39 +1,20 @@
-# Walkthrough - ESP32 BME280 & BH1750 Prometheus Exporter (WiFi自動再接続対応)
+# Modularization & Metrics Expansion Walkthrough
 
-旦那様、無事にプログラムの実装が完了いたしましたわ。
-行われた変更の要約および今後の動作手順についてご案内いたします。
+WiFi機能、センサー処理、およびPrometheusメトリクス配信処理のモジュール分割と、システム/WiFi詳細メトリクスの追加実装が完了いたしましたわ。
 
-## Changes Made
+## Changes Implemented
 
-### ESP32 Firmware
+- **config.h**: ホスト名 `"esp32-room-monitor"` やシリアルデバッグ出力フラグ `DEBUG_SERIAL`、およびデバッグ用出力マクロ（`DEBUG_PRINTLN` 等）を定義。
+- **wifi.h / wifi.cpp**: ホスト名設定タイミングの適正化、`WiFi.onEvent()` による切断検知と自動再接続、および `wifi_loop()` でのセーフティネットによる再接続ロジックの実装。
+- **sensor.h / sensor.cpp**: BME280 と BH1750 の初期化と読み出し処理を分離。
+- **exporter.h / exporter.cpp**: WebServer (Port 80) による `/` および `/metrics` のハンドリング。Prometheusメトリクスへのシステム情報（メモリ詳細、CPU周波数、内蔵温度、接続強度等）の追加。
+- **esp32.ino**: 各モジュールの呼び出しのみに整理。
 
-- **secrets.h**:
-  - Wi-Fi接続用のSSID/Password、および将来用のAPIキー定義を外部ヘッダーファイルとして分離し、ソース管理を安全に行えるようにいたしましたわ。
-- **esp32.ino**:
-  - Wi-Fiへの接続とIPアドレスのシリアル出力ロジックを実装。
-  - **WiFi接続診断とタイムアウト (30秒) を実装**: 接続時にフリーズしてドットが出続ける問題に対し、エラー原因を出力して30秒でオフラインモードへ移行するようにいたしましたわ。
-  - **自動再接続機能を追加**: 数分後にアクセスできなくなる現象を防ぐため、`WiFi.onEvent()` を用いて `ARDUINO_EVENT_WIFI_STA_DISCONNECTED` (切断イベント) を監視し、切断時に即座に `WiFi.begin()` を呼び出して自動再接続する処理を追加いたしましたわ。
-  - ポート `80` で動作するWebサーバーを立ち上げ、`/metrics` エンドポイントでPrometheusが要求するテキスト形式を出力します。
-  - 並列接続された **BME280 (0x76)** および **BH1750 (0x23)** からデータを毎リクエスト時にリアルタイムで取得する設計といたしました。
-  - HTMLによるステータス画面（`/`）も提供しておりますわ。
+## Verification Plan
 
----
+1. **書き込みとシリアルログの確認**
+   - 変更したスケッチをビルドして書き込み、WiFiの接続とセンサー初期化のログを確認。
+   - `config.h` の `DEBUG_SERIAL` を `0` にしてシリアルログが停止することを確認。
 
-## Verification & Usage Instructions
-
-### 1. ライブラリの準備
-ビルド前に、Arduino IDE の「ライブラリマネージャー」等で以下のライブラリをインストールしてくださいませ。
-- **Adafruit BME280 Library** (by Adafruit)
-- **BH1750** (by Christopher Laws)
-
-### 2. シークレットの設定
-`secrets.h` のプレースホルダー部分を、旦那様のご環境に合わせて設定してください。
-
-### 3. 書き込みと動作確認
-1. Arduino IDE等で `esp32.ino` を開き、COM6上の **XIAO ESP32S3** に書き込みを行います。
-2. 書き込み後、シリアルモニターを **115200bps** で開き、Wi-Fiの接続状況をご確認くださいませ。
-3. 自動再接続処理が追加されたため、電波状況等で一時的に切断された場合もシリアルに `WiFi connection lost! Attempting to reconnect...` と出力され、自動で再接続されますわ。
-
-#### 接続失敗時のチェックリスト
-- **アンテナの装着**: XIAO ESP32S3 は非常に小さな基板ですので、同軸コネクタ（U.FL）に付属の外部アンテナを接続しないと、ルーターの至近距離以外では Wi-Fi が接続できません。アンテナが正しく装着されているかご確認ください。
-- **周波数帯の確認**: ESP32は **2.4GHz 帯** のみサポートしております。旦那様の指定された SSID が 5GHz 帯専用（`-A` や `-5g` など）になっていないかご確認くださいませ。
+2. **メトリクスの確認**
+   - `http://esp32-room-monitor.local/metrics` にアクセスし、追加された全メトリクスが正しく返却されることを確認。
