@@ -1,0 +1,68 @@
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2.0
+    restart: unless-stopped
+    ports:
+      - "${TAILSCALE_IP:?required}:1883:1883"
+    volumes:
+      - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - ./mosquitto/acl:/mosquitto/config/acl:ro
+    secrets:
+      - mosquitto_passwords
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - mqtt_internal
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "2"
+
+  exporter:
+    build: .
+    restart: unless-stopped
+    init: true
+    depends_on:
+      - mosquitto
+    ports:
+      - "${TAILSCALE_IP:?required}:9108:9108"
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "1883"
+      MQTT_USERNAME: x1_exporter
+      MQTT_PASSWORD_FILE: /run/secrets/exporter_mqtt_password
+      MESHTASTIC_PSK_FILE: /run/secrets/meshtastic_psk
+      HTTP_HOST: 0.0.0.0
+      HTTP_PORT: "9108"
+      ALLOWED_NODE_IDS: "${ALLOWED_NODE_IDS:-}"
+      EXPORT_POSITION: "${EXPORT_POSITION:-true}"
+      INGEST_PATH: "${INGEST_PATH:-android_mqtt}"
+      GATEWAY_ID: "${GATEWAY_ID:-!3b5405d2}"
+    secrets:
+      - exporter_mqtt_password
+      - meshtastic_psk
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - mqtt_internal
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "2"
+
+networks:
+  mqtt_internal:
+    internal: true
+
+secrets:
+  mosquitto_passwords:
+    file: ./secrets/mosquitto_passwords
+  exporter_mqtt_password:
+    file: ./secrets/exporter_mqtt_password
+  meshtastic_psk:
+    file: ./secrets/meshtastic_psk

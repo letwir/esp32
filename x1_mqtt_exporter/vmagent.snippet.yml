@@ -1,0 +1,11 @@
+# Merge this job into the existing vmagent scrape_configs; do not replace other jobs.
+scrape_configs:
+  - job_name: meshtastic_x1
+    scrape_interval: 30s
+    scrape_timeout: 10s
+    static_configs:
+      - targets:
+          - docker.tigris-tailor.ts.net:9108
+# Existing collector: docker.tigris-tailor.ts.net:8429
+# Keep the existing vmagent remote-write flag (not a scrape YAML setting):
+# -remoteWrite.url=http://db.tigris-tailor.ts.net:8428/api/v1/write

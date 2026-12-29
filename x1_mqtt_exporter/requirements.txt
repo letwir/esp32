@@ -1,0 +1,6 @@
+# Runtime; exact versions exercised by the offline tests.
+meshtastic==2.7.11
+protobuf==7.37.1
+cryptography==51.0.1
+paho-mqtt==2.2.0
+prometheus-client==0.27.0

@@ -1,0 +1,5 @@
+user x1_uplink
+topic write msh/+/2/e/#
+
+user x1_exporter
+topic read msh/+/2/e/#

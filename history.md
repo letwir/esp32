@@ -8,3 +8,4 @@
 ### 2026-07-08 06:09:43 > Bugfix/Update esp32.ino with WiFi automatic reconnection logic using event handlers
 ### 2026-07-08 21:44:00 > Refactoring/Modularize WiFi connection, sensors, WebServer and add config.h and system metrics/config.h, wifi.h, wifi.cpp, sensor.h, sensor.cpp, exporter.h, exporter.cpp, esp32.ino
 ### 2026-07-08 22:03:00 > Bugfix/Resolve compilation errors due to Arduino IDE library lookup order/esp32.ino, wifi.cpp, sensor.cpp, exporter.cpp
+### 2026-07-08 22:09:00 > Refactoring/Switch to .ino sub-file splitting to resolve library path conflict/esp32.ino, wifi.ino, sensor.ino, exporter.ino
