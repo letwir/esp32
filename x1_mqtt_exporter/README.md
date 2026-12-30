@@ -87,3 +87,97 @@ Repository acceptance command from `C:\Users\letwir\repo\repo\esp32`:
 ```
 
 Tests use only synthetic packets/keys and mocks; no real credentials, network connections, or device access. Docker image build, live Mosquitto authorization, actual Android traffic, Tailnet ACL enforcement, and the vmagent remote-write chain require operator-side integration validation. Only `exporter.py` and `requirements.txt` enter the Docker build context; `.env`, secret files, and tests are excluded.
+
+---
+
+## Docker Swarm + NAS (`W:\mqtt_exporter\`) 運用・初期設定ガイド
+
+本構成では、`docker.tigris-tailor.ts.net`（単一ノード Docker Swarm）上で設定・データ領域を NAS（Windows `W:\mqtt_exporter\` = Linux `/mnt/NAS/D/mqtt_exporter/`）へ外出しし、認証情報のみ Docker Swarm の暗号化 Secret（`docker secret`）で管理します。
+
+- **外出し構成**:
+  - `W:\mqtt_exporter\docker-compose.yaml`（Swarm スタック定義）
+  - `W:\mqtt_exporter\mosquitto\{mosquitto.conf, acl}`（Mosquitto 設定・ACL）
+  - `W:\mqtt_exporter\data\`（Mosquitto 永続化領域。既定は `persistence false` のため空）
+  - `W:\mqtt_exporter\exporter\{Dockerfile, exporter.py, requirements.txt}`（ローカルビルド用ソース）
+- **認証情報を NAS に置かない理由**: `/mnt/NAS/D` は `file_mode=0777` の CIFS マウントのため、平文パスワードや PSK を NAS 上に置かず、Swarm Raft 暗号化 Secret（`/run/secrets/*`, `mode: 0400`）を使用します。
+
+### 1. 初回イメージビルド（`ssh docker`）
+
+Docker Swarm の `docker stack deploy` は `build:` を解釈しないため、先にローカルイメージをビルドします。
+
+```bash
+docker build -t x1_mqtt_exporter:latest /mnt/NAS/D/mqtt_exporter/exporter
+```
+
+### 2. Swarm Secret の初回登録（`ssh docker`）
+
+```bash
+# 1. Mosquitto パスワードファイルを一時領域で対話作成
+TMPDIR=$(mktemp -d)
+docker run --rm -it -v "$TMPDIR:/tmp/sec" eclipse-mosquitto:2.0 \
+  mosquitto_passwd -c /tmp/sec/mosquitto_passwords x1_uplink
+docker run --rm -it -v "$TMPDIR:/tmp/sec" eclipse-mosquitto:2.0 \
+  mosquitto_passwd /tmp/sec/mosquitto_passwords x1_exporter
+
+# 2. Swarm Secret として登録し一時ファイルを削除
+docker secret create mosquitto_passwords "$TMPDIR/mosquitto_passwords"
+rm -rf "$TMPDIR"
+
+# x1_exporter 用パスワードを登録（上で設定した x1_exporter と同一）
+read -rsp "x1_exporter password: " EXP_PW; echo
+printf '%s' "$EXP_PW" | docker secret create exporter_mqtt_password -
+unset EXP_PW
+
+# Meshtastic チャンネル PSK（Base64: デフォルトチャンネルなら AQ==、独自キーは16/32バイト）
+read -rsp "Meshtastic PSK (base64, default AQ==): " MESH_PSK; echo
+printf '%s' "$MESH_PSK" | docker secret create meshtastic_psk -
+unset MESH_PSK
+```
+
+> Secret を作り直す場合（Swarm Secret は使用中のまま変更不可）:
+> ```bash
+> docker stack rm mqtt_exporter
+> sleep 5
+> docker secret rm meshtastic_psk   # 変更したい Secret 名
+> # 再度 docker secret create ... を実行
+> docker stack deploy -c /mnt/NAS/D/mqtt_exporter/docker-compose.yaml mqtt_exporter
+> ```
+
+### 3. Swarm スタック起動と動作確認
+
+```bash
+docker stack deploy -c /mnt/NAS/D/mqtt_exporter/docker-compose.yaml mqtt_exporter
+docker stack ps mqtt_exporter
+curl -s http://127.0.0.1:9108/metrics | grep -E 'x1_exporter_mqtt_connected|x1_exporter_uptime_seconds'
+```
+
+`x1_exporter_mqtt_connected 1` が返れば Mosquitto との接続・購読は正常です。
+
+### 4. vmagent 登録と ESP32S3 Sense Wio1262 とのメトリクス合一
+
+`/mnt/NAS/D/database/victoriametrics/vmagent.yml` に `sensecap-x1-mqtt` ジョブを追加し、`metric_relabel_configs` で `meshtastic_x1_telemetry_*` / `meshtastic_x1_position_*` を自宅側 ESP32（`sensecap-x1-lora`, `ingest_path="esp32_lora"`）と同一のメトリクス名（`meshtastic_x1_device_*`, `meshtastic_x1_environment_*`, `meshtastic_x1_local_stats_*`, `meshtastic_x1_position_*`, `meshtastic_x1_health_*`）へ統一しています。
+
+設定変更後のホットリロード:
+
+```bash
+curl -fsS -X POST http://127.0.0.1:8429/-/reload
+curl -fsS http://127.0.0.1:8429/targets | grep -A 2 'sensecap-x1-mqtt'
+```
+
+### 5. 公式 Meshtastic Android APK の MQTT 設定
+
+Android 端末で Tailscale を有効化した状態で、公式 Meshtastic APK の MQTT 設定を以下にします。
+
+| 項目 | 設定値 | 補足 |
+| :--- | :--- | :--- |
+| **MQTT Enabled** | `ON` | |
+| **Server Address** | `docker.tigris-tailor.ts.net` | 名前解決しない場合は `100.84.48.65` |
+| **Username** | `x1_uplink` | ACL により `msh/+/2/e/#` 書き込み専用 |
+| **Password** | `x1_uplink` 用に設定したパスワード | |
+| **Encryption Enabled** | `ON` | 暗号化 protobuf (`msh/+/2/e/#`) 必須 |
+| **JSON Enabled** | `OFF` | バイナリ protobuf 専用 |
+| **TLS Enabled** | `OFF` | Tailscale 暗号化経路上で `:1883` 平文 MQTT を使用 |
+| **Proxy to Client Enabled** | `ON` | X1 → BLE → Android 回線で転送するため必須 |
+| **Root topic** | `msh/JP`（既定） | `msh/+/2/e/#` に一致 |
+| **Channels → 対象チャンネル → Uplink Enabled** | `ON` | 有効にしないとパケットが送信されない |
+

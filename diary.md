@@ -20,10 +20,10 @@
 - `arduino-cli` はローカル環境に存在しないため、コンパイル確認はスキップし、検証手順を `walkthrough.md` に記載のうえ終了します。
 
 ### 2026-07-08 05:43:54 > Hypothesis/Tried/Rejected/Uncertainty/Search/Correction
-- 旦那様からの現象報告：Wi-Fi接続時（SSID: RSPNS_58）にドットが表示され続け、接続が完了しない無限ループが発生している。
+- 旦那様からの現象報告：Wi-Fi接続時（SSID: <HOME_WIFI_5GHZ_SSID>）にドットが表示され続け、接続が完了しない無限ループが発生している。
 - 推測される原因：
   1. XIAO ESP32S3 の外部アンテナ（U.FL コネクタ）が未装着である（電波強度の極端な低下）。
-  2. SSID `RSPNS_58` が 5GHz 帯である（ESP32 は 2.4GHz 帯のみサポート）。
+  2. SSID `<HOME_WIFI_5GHZ_SSID>` が 5GHz 帯である（ESP32 は 2.4GHz 帯のみサポート）。
   3. パスワードや暗号化方式（WPA3専用など）のミスマッチ。
 - 対策：
   - 旦那様へのハードウェアチェックのヒアリング（アンテナの有無、2.4GHz帯であるかの確認）。
@@ -31,7 +31,7 @@
 - 状態管理ファイル（decisions.md, method.md, issues.md, history.md）を更新し、改善したコードを提案します。
 ### 2026-07-08 05:45:18 > Hypothesis/Tried/Rejected/Uncertainty/Search/Correction
 - 旦那様から提供されたWi-Fi Analyzerの画像を確認。
-- 画像内に `RSPNS_58 | 5 GHz` と表記された青いラインがあり、また2.4GHz帯のグラフ上には `RSPNS_58` のSSIDが存在しないことを確認しましたわ。
+- 画像内に `<HOME_WIFI_5GHZ_SSID> | 5 GHz` と表記された青いラインがあり、また2.4GHz帯のグラフ上には `<HOME_WIFI_5GHZ_SSID>` のSSIDが存在しないことを確認しましたわ。
 - ESP32は5GHz帯には対応していないため、これが接続失敗の直接の原因です。
 - 旦那様にルーターの 2.4GHz 帯用のSSID（または共通の2.4GHz/5GHzハイブリッドSSID）を設定いただくようご提案いたしますわ。
 

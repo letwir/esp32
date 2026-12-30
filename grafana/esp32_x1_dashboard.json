@@ -1,0 +1,2646 @@
+{
+  "__inputs": [
+    {
+      "name": "DS_PROMETHEUS",
+      "label": "Prometheus / VictoriaMetrics",
+      "description": "Prometheus or VictoriaMetrics datasource for ESP32-S3 and SenseCAP X1 metrics",
+      "type": "datasource",
+      "pluginId": "prometheus",
+      "pluginName": "Prometheus"
+    }
+  ],
+  "__elements": {},
+  "__requires": [
+    {
+      "type": "grafana",
+      "id": "grafana",
+      "name": "Grafana",
+      "version": "9.0.0"
+    },
+    {
+      "type": "datasource",
+      "id": "prometheus",
+      "name": "Prometheus",
+      "version": "1.0.0"
+    },
+    {
+      "type": "panel",
+      "id": "stat",
+      "name": "Stat",
+      "version": ""
+    },
+    {
+      "type": "panel",
+      "id": "timeseries",
+      "name": "Time series",
+      "version": ""
+    },
+    {
+      "type": "panel",
+      "id": "gauge",
+      "name": "Gauge",
+      "version": ""
+    },
+    {
+      "type": "panel",
+      "id": "bargauge",
+      "name": "Bar gauge",
+      "version": ""
+    },
+    {
+      "type": "panel",
+      "id": "geomap",
+      "name": "Geomap",
+      "version": ""
+    },
+    {
+      "type": "panel",
+      "id": "row",
+      "name": "Row",
+      "version": ""
+    }
+  ],
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "hide": true,
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "description": "Comprehensive monitoring dashboard for ESP32-S3 Host, XIAO Sense, BME280/BH1750 environment sensors, SenseCAP MeshTracker X1 (LoRa & MQTT paths), RF quality, and exporter self-metrics.",
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [],
+  "liveNow": false,
+  "panels": [
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 0 },
+      "id": 1,
+      "title": "1. ESP32-S3 Host & Sense",
+      "type": "row"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "orange", "value": null },
+              { "color": "green", "value": 300 }
+            ]
+          },
+          "unit": "dtdurations"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 5, "w": 4, "x": 0, "y": 1 },
+      "id": 2,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "textMode": "auto"
+      },
+      "pluginVersion": "9.0.0",
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "esp32s3_uptime_seconds{job=\"esp32-exporter\", instance=~\"$instance\"} or esp32_uptime_seconds{job=\"esp32-exporter\", instance=~\"$instance\"}",
+          "format": "time_series",
+          "instant": true,
+          "legendFormat": "{{instance}}",
+          "range": false,
+          "refId": "A"
+        }
+      ],
+      "title": "ESP32-S3 Uptime",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "mappings": [
+            {
+              "options": {
+                "0": { "color": "red", "index": 0, "text": "DOWN" },
+                "1": { "color": "green", "index": 1, "text": "UP" }
+              },
+              "type": "value"
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "red", "value": null },
+              { "color": "green", "value": 1 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 5, "w": 5, "x": 4, "y": 1 },
+      "id": 3,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "textMode": "auto"
+      },
+      "pluginVersion": "9.0.0",
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "esp32s3_wifi_connected{job=\"esp32-exporter\", instance=~\"$instance\"} or esp32_wifi_connected{job=\"esp32-exporter\", instance=~\"$instance\"}",
+          "format": "time_series",
+          "instant": true,
+          "legendFormat": "Wi-Fi ({{instance}})",
+          "range": false,
+          "refId": "A"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "esp32s3_tailscale_connected{job=\"esp32-exporter\", instance=~\"$instance\"}",
+          "format": "time_series",
+          "instant": true,
+          "legendFormat": "Tailscale ({{instance}})",
+          "range": false,
+          "refId": "B"
+        }
+      ],
+      "title": "Wi-Fi & Tailscale Status",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "mappings": [
+            {
+              "options": {
+                "0": { "color": "red", "index": 0, "text": "NOT READY" },
+                "1": { "color": "green", "index": 1, "text": "READY" }
+              },
+              "type": "value"
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "red", "value": null },
+              { "color": "green", "value": 1 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 5, "w": 5, "x": 9, "y": 1 },
+      "id": 4,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "textMode": "auto"
+      },
+      "pluginVersion": "9.0.0",
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "xiao_sense_camera_ready{job=\"esp32-exporter\", instance=~\"$instance\"}",
+          "format": "time_series",
+          "instant": true,
+          "legendFormat": "Camera ({{instance}})",
+          "range": false,
+          "refId": "A"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "xiao_sense_lora_radio_ready{job=\"esp32-exporter\", instance=~\"$instance\"}",
+          "format": "time_series",
+          "instant": true,
+          "legendFormat": "LoRa Radio ({{instance}})",
+          "range": false,
+          "refId": "B"
+        }
+      ],
+      "title": "XIAO Sense Peripherals",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "mappings": [],
+          "max": -30,
+          "min": -100,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "red", "value": null },
+              { "color": "orange", "value": -85 },
+              { "color": "yellow", "value": -75 },
+              { "color": "green", "value": -65 }
+            ]
+          },
+          "unit": "dBm"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 5, "w": 5, "x": 14, "y": 1 },
+      "id": 5,
+      "options": {
+        "orientation": "auto",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true
+      },
+      "pluginVersion": "9.0.0",
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "esp32s3_wifi_rssi_dbm{job=\"esp32-exporter\", instance=~\"$instance\"} or esp32_wifi_rssi_dbm{job=\"esp32-exporter\", instance=~\"$instance\"}",
+          "format": "time_series",
+          "instant": true,
+          "legendFormat": "{{instance}}",
+          "range": false,
+          "refId": "A"
+        }
+      ],
+      "title": "Wi-Fi RSSI",
+      "type": "gauge"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "mappings": [],
+          "max": 1,
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "yellow", "value": 0.25 },
+              { "color": "orange", "value": 0.5 },
+              { "color": "red", "value": 0.8 }
+            ]
+          },
+          "unit": "percentunit"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 5, "w": 5, "x": 19, "y": 1 },
+      "id": 6,
+      "options": {
+        "orientation": "auto",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true
+      },
+      "pluginVersion": "9.0.0",
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "xiao_sense_microphone_rms_ratio{job=\"esp32-exporter\", instance=~\"$instance\"}",
+          "format": "time_series",
+          "instant": true,
+          "legendFormat": "Mic RMS ({{instance}})",
+          "range": false,
+          "refId": "A"
+        }
+      ],
+      "title": "Sense Microphone RMS",
+      "type": "gauge"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "custom": {
+            "axisCenteredZero": false,
+            "axisPlacement": "auto",
+            "drawStyle": "line",
+            "fillOpacity": 15,
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "showPoints": "never",
+            "spanNulls": false
+          },
+          "unit": "dBm"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 7, "w": 12, "x": 0, "y": 6 },
+      "id": 7,
+      "options": {
+        "legend": { "calcs": ["lastNotNull", "min", "mean"], "displayMode": "table", "placement": "bottom", "showLegend": true },
+        "tooltip": { "mode": "multi", "sort": "none" }
+      },
+      "pluginVersion": "9.0.0",
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "esp32s3_wifi_rssi_dbm{job=\"esp32-exporter\", instance=~\"$instance\"} or esp32_wifi_rssi_dbm{job=\"esp32-exporter\", instance=~\"$instance\"}",
+          "legendFormat": "{{instance}} RSSI",
+          "refId": "A"
+        }
+      ],
+      "title": "Wi-Fi RSSI History",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "custom": {
+            "axisCenteredZero": false,
+            "axisPlacement": "auto",
+            "drawStyle": "line",
+            "fillOpacity": 15,
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "showPoints": "never",
+            "spanNulls": false
+          },
+          "min": 0,
+          "unit": "percentunit"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 7, "w": 12, "x": 12, "y": 6 },
+      "id": 8,
+      "options": {
+        "legend": { "calcs": ["lastNotNull", "mean", "max"], "displayMode": "table", "placement": "bottom", "showLegend": true },
+        "tooltip": { "mode": "multi", "sort": "none" }
+      },
+      "pluginVersion": "9.0.0",
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "xiao_sense_microphone_rms_ratio{job=\"esp32-exporter\", instance=~\"$instance\"}",
+          "legendFormat": "PDM Mic RMS ({{instance}})",
+          "refId": "A"
+        }
+      ],
+      "title": "Sense Microphone RMS Ratio History",
+      "type": "timeseries"
+    },
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 13 },
+      "id": 10,
+      "title": "2. ESP32-S3 Memory, PSRAM, DMA & Task Stack Watermarks",
+      "type": "row"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "showPoints": "never",
+            "spanNulls": false
+          },
+          "min": 0,
+          "unit": "bytes"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 14 },
+      "id": 11,
+      "options": {
+        "legend": { "calcs": ["lastNotNull", "min"], "displayMode": "table", "placement": "bottom", "showLegend": true },
+        "tooltip": { "mode": "multi", "sort": "desc" }
+      },
+      "pluginVersion": "9.0.0",
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "esp32s3_heap_free_bytes{job=\"esp32-exporter\", instance=~\"$instance\"} or esp32_heap_free_bytes{job=\"esp32-exporter\", instance=~\"$instance\"}",
+          "legendFormat": "Heap Free ({{instance}})",
+          "refId": "A"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "esp32s3_heap_min_free_bytes{job=\"esp32-exporter\", instance=~\"$instance\"}",
+          "legendFormat": "Heap Min Free ({{instance}})",
+          "refId": "B"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "esp32_internal_heap_free_bytes{job=\"esp32-exporter\", instance=~\"$instance\"}",
+          "legendFormat": "Internal Free ({{instance}})",
+          "refId": "C"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "esp32_internal_heap_min_free_bytes{job=\"esp32-exporter\", instance=~\"$instance\"}",
+          "legendFormat": "Internal Min Free ({{instance}})",
+          "refId": "D"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "esp32_internal_heap_largest_block_bytes{job=\"esp32-exporter\", instance=~\"$instance\"}",
+          "legendFormat": "Internal Largest Block ({{instance}})",
+          "refId": "E"
+        }
+      ],
+      "title": "Overall & Internal Heap",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "showPoints": "never",
+            "spanNulls": false
+          },
+          "min": 0,
+          "unit": "bytes"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 14 },
+      "id": 12,
+      "options": {
+        "legend": { "calcs": ["lastNotNull", "min"], "displayMode": "table", "placement": "bottom", "showLegend": true },
+        "tooltip": { "mode": "multi", "sort": "desc" }
+      },
+      "pluginVersion": "9.0.0",
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "esp32_psram_free_bytes{job=\"esp32-exporter\", instance=~\"$instance\"}",
+          "legendFormat": "PSRAM Free ({{instance}})",
+          "refId": "A"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "esp32_psram_min_free_bytes{job=\"esp32-exporter\", instance=~\"$instance\"}",
+          "legendFormat": "PSRAM Min Free ({{instance}})",
+          "refId": "B"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "esp32_psram_largest_block_bytes{job=\"esp32-exporter\", instance=~\"$instance\"}",
+          "legendFormat": "PSRAM Largest Block ({{instance}})",
+          "refId": "C"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "esp32_dma_heap_free_bytes{job=\"esp32-exporter\", instance=~\"$instance\"}",
+          "legendFormat": "DMA Heap Free ({{instance}})",
+          "refId": "D"
+        }
+      ],
+      "title": "PSRAM & DMA Heap",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "red", "value": null },
+              { "color": "orange", "value": 512 },
+              { "color": "green", "value": 1024 }
+            ]
+          },
+          "unit": "bytes"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 7, "w": 12, "x": 0, "y": 22 },
+      "id": 13,
+      "options": {
+        "displayMode": "gradient",
+        "minVizHeight": 10,
+        "minVizWidth": 0,
+        "orientation": "horizontal",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "showUnfilled": true
+      },
+      "pluginVersion": "9.0.0",
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "esp32_task_stack_high_water_mark_bytes{job=\"esp32-exporter\", instance=~\"$instance\"}",
+          "format": "time_series",
+          "instant": true,
+          "legendFormat": "{{instance}} / {{task}}",
+          "range": false,
+          "refId": "A"
+        }
+      ],
+      "title": "Task Stack High Water Mark (Latest)",
+      "type": "bargauge"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "lineInterpolation": "stepAfter",
+            "lineWidth": 2,
+            "showPoints": "never",
+            "spanNulls": false
+          },
+          "min": 0,
+          "unit": "bytes"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 7, "w": 12, "x": 12, "y": 22 },
+      "id": 14,
+      "options": {
+        "legend": { "calcs": ["lastNotNull", "min"], "displayMode": "table", "placement": "bottom", "showLegend": true },
+        "tooltip": { "mode": "multi", "sort": "asc" }
+      },
+      "pluginVersion": "9.0.0",
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "esp32_task_stack_high_water_mark_bytes{job=\"esp32-exporter\", instance=~\"$instance\"}",
+          "legendFormat": "{{instance}} / {{task}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Task Stack High Water Mark History",
+      "type": "timeseries"
+    },
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 29 },
+      "id": 20,
+      "title": "3. Environment Sensors (BME280 / BH1750 / Die Temp)",
+      "type": "row"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "blue", "value": null },
+              { "color": "green", "value": 15 },
+              { "color": "orange", "value": 30 },
+              { "color": "red", "value": 38 }
+            ]
+          },
+          "unit": "celsius"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 5, "w": 5, "x": 0, "y": 30 },
+      "id": 21,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "textMode": "auto"
+      },
+      "pluginVersion": "9.0.0",
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "esp32_temperature_celsius{job=\"esp32-exporter\", instance=~\"$instance\"}",
+          "legendFormat": "{{instance}}",
+          "refId": "A"
+        }
+      ],
+      "title": "BME280 Temperature",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "orange", "value": null },
+              { "color": "green", "value": 30 },
+              { "color": "orange", "value": 70 },
+              { "color": "red", "value": 85 }
+            ]
+          },
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 5, "w": 5, "x": 5, "y": 30 },
+      "id": 22,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "textMode": "auto"
+      },
+      "pluginVersion": "9.0.0",
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "esp32_humidity_percent{job=\"esp32-exporter\", instance=~\"$instance\"}",
+          "legendFormat": "{{instance}}",
+          "refId": "A"
+        }
+      ],
+      "title": "BME280 Humidity",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "blue", "value": null },
+              { "color": "green", "value": 990 },
+              { "color": "yellow", "value": 1030 }
+            ]
+          },
+          "unit": "pressurehpa"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 5, "w": 5, "x": 10, "y": 30 },
+      "id": 23,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "textMode": "auto"
+      },
+      "pluginVersion": "9.0.0",
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "esp32_pressure_hectopascals{job=\"esp32-exporter\", instance=~\"$instance\"}",
+          "legendFormat": "{{instance}}",
+          "refId": "A"
+        }
+      ],
+      "title": "BME280 Pressure",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "dark-blue", "value": null },
+              { "color": "yellow", "value": 50 },
+              { "color": "orange", "value": 1000 }
+            ]
+          },
+          "unit": "lux"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 5, "w": 5, "x": 15, "y": 30 },
+      "id": 24,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "textMode": "auto"
+      },
+      "pluginVersion": "9.0.0",
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "esp32_illuminance_lux{job=\"esp32-exporter\", instance=~\"$instance\"}",
+          "legendFormat": "{{instance}}",
+          "refId": "A"
+        }
+      ],
+      "title": "BH1750 Illuminance",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "orange", "value": 60 },
+              { "color": "red", "value": 75 }
+            ]
+          },
+          "unit": "celsius"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 5, "w": 4, "x": 20, "y": 30 },
+      "id": 25,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "textMode": "auto"
+      },
+      "pluginVersion": "9.0.0",
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "esp32_chip_temperature_celsius{job=\"esp32-exporter\", instance=~\"$instance\"}",
+          "legendFormat": "{{instance}}",
+          "refId": "A"
+        }
+      ],
+      "title": "ESP32 Die Temperature",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "showPoints": "never"
+          },
+          "unit": "celsius"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 7, "w": 12, "x": 0, "y": 35 },
+      "id": 26,
+      "options": {
+        "legend": { "calcs": ["lastNotNull", "min", "max"], "displayMode": "table", "placement": "bottom", "showLegend": true },
+        "tooltip": { "mode": "multi", "sort": "none" }
+      },
+      "pluginVersion": "9.0.0",
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "esp32_temperature_celsius{job=\"esp32-exporter\", instance=~\"$instance\"}",
+          "legendFormat": "Ambient ({{instance}})",
+          "refId": "A"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "esp32_chip_temperature_celsius{job=\"esp32-exporter\", instance=~\"$instance\"}",
+          "legendFormat": "Chip Die ({{instance}})",
+          "refId": "B"
+        }
+      ],
+      "title": "Ambient & Chip Die Temperature",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "showPoints": "never"
+          },
+          "unit": "percent"
+        },
+        "overrides": [
+          {
+            "matcher": { "id": "byRegexp", "options": "^Pressure.*" },
+            "properties": [
+              { "id": "unit", "value": "pressurehpa" },
+              { "id": "custom.axisPlacement", "value": "right" }
+            ]
+          }
+        ]
+      },
+      "gridPos": { "h": 7, "w": 12, "x": 12, "y": 35 },
+      "id": 27,
+      "options": {
+        "legend": { "calcs": ["lastNotNull", "min", "max"], "displayMode": "table", "placement": "bottom", "showLegend": true },
+        "tooltip": { "mode": "multi", "sort": "none" }
+      },
+      "pluginVersion": "9.0.0",
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "esp32_humidity_percent{job=\"esp32-exporter\", instance=~\"$instance\"}",
+          "legendFormat": "Humidity ({{instance}})",
+          "refId": "A"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "esp32_pressure_hectopascals{job=\"esp32-exporter\", instance=~\"$instance\"}",
+          "legendFormat": "Pressure ({{instance}})",
+          "refId": "B"
+        }
+      ],
+      "title": "Humidity & Barometric Pressure (BME280)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 15,
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "showPoints": "never"
+          },
+          "min": 0,
+          "unit": "lux"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 6, "w": 24, "x": 0, "y": 42 },
+      "id": 28,
+      "options": {
+        "legend": { "calcs": ["lastNotNull", "mean", "max"], "displayMode": "table", "placement": "bottom", "showLegend": true },
+        "tooltip": { "mode": "multi", "sort": "none" }
+      },
+      "pluginVersion": "9.0.0",
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "esp32_illuminance_lux{job=\"esp32-exporter\", instance=~\"$instance\"}",
+          "legendFormat": "Illuminance ({{instance}})",
+          "refId": "A"
+        }
+      ],
+      "title": "Illuminance History (BH1750)",
+      "type": "timeseries"
+    },
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 48 },
+      "id": 30,
+      "title": "4. SenseCAP MeshTracker X1 Telemetry, Environment, GNSS & LocalStats",
+      "type": "row"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "max": 100,
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "red", "value": null },
+              { "color": "orange", "value": 20 },
+              { "color": "yellow", "value": 40 },
+              { "color": "green", "value": 60 }
+            ]
+          },
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 6, "w": 6, "x": 0, "y": 49 },
+      "id": 31,
+      "options": {
+        "orientation": "auto",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true
+      },
+      "pluginVersion": "9.0.0",
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "meshtastic_x1_device_battery_level_percent{node_id=~\"$node_id\", ingest_path=~\"$ingest_path\"}",
+          "format": "time_series",
+          "instant": true,
+          "legendFormat": "{{node_id}} [{{ingest_path}}]",
+          "range": false,
+          "refId": "A"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "meshtastic_x1_telemetry_device_metrics_battery_level{node_id=~\"$node_id\", ingest_path=~\"$ingest_path\"}",
+          "format": "time_series",
+          "instant": true,
+          "legendFormat": "{{node_id}} [{{ingest_path}}]",
+          "range": false,
+          "refId": "B"
+        }
+      ],
+      "title": "X1 Battery Level",
+      "type": "gauge"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": { "id": "byRegexp", "options": "^Voltage.*" },
+            "properties": [
+              { "id": "unit", "value": "volt" },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    { "color": "red", "value": null },
+                    { "color": "orange", "value": 3.5 },
+                    { "color": "green", "value": 3.7 }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": { "id": "byRegexp", "options": "^Uptime.*" },
+            "properties": [
+              { "id": "unit", "value": "dtdurations" }
+            ]
+          }
+        ]
+      },
+      "gridPos": { "h": 6, "w": 6, "x": 6, "y": 49 },
+      "id": 32,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "textMode": "auto"
+      },
+      "pluginVersion": "9.0.0",
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "meshtastic_x1_device_voltage_volts{node_id=~\"$node_id\", ingest_path=~\"$ingest_path\"}",
+          "format": "time_series",
+          "instant": true,
+          "legendFormat": "Voltage {{node_id}} [{{ingest_path}}]",
+          "range": false,
+          "refId": "A"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "meshtastic_x1_telemetry_device_metrics_voltage{node_id=~\"$node_id\", ingest_path=~\"$ingest_path\"}",
+          "format": "time_series",
+          "instant": true,
+          "legendFormat": "Voltage {{node_id}} [{{ingest_path}}]",
+          "range": false,
+          "refId": "B"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "meshtastic_x1_device_uptime_seconds{node_id=~\"$node_id\", ingest_path=~\"$ingest_path\"}",
+          "format": "time_series",
+          "instant": true,
+          "legendFormat": "Uptime {{node_id}} [{{ingest_path}}]",
+          "range": false,
+          "refId": "C"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "meshtastic_x1_telemetry_device_metrics_uptime_seconds{node_id=~\"$node_id\", ingest_path=~\"$ingest_path\"}",
+          "format": "time_series",
+          "instant": true,
+          "legendFormat": "Uptime {{node_id}} [{{ingest_path}}]",
+          "range": false,
+          "refId": "D"
+        }
+      ],
+      "title": "X1 Voltage & Device Uptime",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "showPoints": "auto"
+          },
+          "unit": "percent"
+        },
+        "overrides": [
+          {
+            "matcher": { "id": "byRegexp", "options": "^Voltage.*" },
+            "properties": [
+              { "id": "unit", "value": "volt" },
+              { "id": "custom.axisPlacement", "value": "right" }
+            ]
+          }
+        ]
+      },
+      "gridPos": { "h": 6, "w": 12, "x": 12, "y": 49 },
+      "id": 33,
+      "options": {
+        "legend": { "calcs": ["lastNotNull", "min", "max"], "displayMode": "table", "placement": "bottom", "showLegend": true },
+        "tooltip": { "mode": "multi", "sort": "none" }
+      },
+      "pluginVersion": "9.0.0",
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "meshtastic_x1_device_battery_level_percent{node_id=~\"$node_id\", ingest_path=~\"$ingest_path\"}",
+          "legendFormat": "Battery {{node_id}} [{{ingest_path}}]",
+          "refId": "A"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "meshtastic_x1_telemetry_device_metrics_battery_level{node_id=~\"$node_id\", ingest_path=~\"$ingest_path\"}",
+          "legendFormat": "Battery {{node_id}} [{{ingest_path}}]",
+          "refId": "B"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "meshtastic_x1_device_voltage_volts{node_id=~\"$node_id\", ingest_path=~\"$ingest_path\"}",
+          "legendFormat": "Voltage {{node_id}} [{{ingest_path}}]",
+          "refId": "C"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "meshtastic_x1_telemetry_device_metrics_voltage{node_id=~\"$node_id\", ingest_path=~\"$ingest_path\"}",
+          "legendFormat": "Voltage {{node_id}} [{{ingest_path}}]",
+          "refId": "D"
+        }
+      ],
+      "title": "X1 Battery & Voltage History",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 15,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "showPoints": "auto"
+          },
+          "min": 0,
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 7, "w": 12, "x": 0, "y": 55 },
+      "id": 34,
+      "options": {
+        "legend": { "calcs": ["lastNotNull", "mean", "max"], "displayMode": "table", "placement": "bottom", "showLegend": true },
+        "tooltip": { "mode": "multi", "sort": "none" }
+      },
+      "pluginVersion": "9.0.0",
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "meshtastic_x1_device_channel_utilization_percent{node_id=~\"$node_id\", ingest_path=~\"$ingest_path\"}",
+          "legendFormat": "ChUtil {{node_id}} [{{ingest_path}}]",
+          "refId": "A"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "meshtastic_x1_telemetry_device_metrics_channel_utilization{node_id=~\"$node_id\", ingest_path=~\"$ingest_path\"}",
+          "legendFormat": "ChUtil {{node_id}} [{{ingest_path}}]",
+          "refId": "B"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "meshtastic_x1_device_air_util_tx_percent{node_id=~\"$node_id\", ingest_path=~\"$ingest_path\"}",
+          "legendFormat": "AirUtilTX {{node_id}} [{{ingest_path}}]",
+          "refId": "C"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "meshtastic_x1_telemetry_device_metrics_air_util_tx{node_id=~\"$node_id\", ingest_path=~\"$ingest_path\"}",
+          "legendFormat": "AirUtilTX {{node_id}} [{{ingest_path}}]",
+          "refId": "D"
+        }
+      ],
+      "title": "X1 Channel Utilization & Air Util TX",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "showPoints": "auto"
+          },
+          "unit": "celsius"
+        },
+        "overrides": [
+          {
+            "matcher": { "id": "byRegexp", "options": "^Humidity.*" },
+            "properties": [
+              { "id": "unit", "value": "percent" },
+              { "id": "custom.axisPlacement", "value": "right" }
+            ]
+          },
+          {
+            "matcher": { "id": "byRegexp", "options": "^Pressure.*" },
+            "properties": [
+              { "id": "unit", "value": "pressurehpa" },
+              { "id": "custom.axisPlacement", "value": "right" }
+            ]
+          }
+        ]
+      },
+      "gridPos": { "h": 7, "w": 12, "x": 12, "y": 55 },
+      "id": 35,
+      "options": {
+        "legend": { "calcs": ["lastNotNull", "min", "max"], "displayMode": "table", "placement": "bottom", "showLegend": true },
+        "tooltip": { "mode": "multi", "sort": "none" }
+      },
+      "pluginVersion": "9.0.0",
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "meshtastic_x1_environment_temperature_celsius{node_id=~\"$node_id\", ingest_path=~\"$ingest_path\"}",
+          "legendFormat": "Temp {{node_id}} [{{ingest_path}}]",
+          "refId": "A"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "meshtastic_x1_telemetry_environment_metrics_temperature{node_id=~\"$node_id\", ingest_path=~\"$ingest_path\"}",
+          "legendFormat": "Temp {{node_id}} [{{ingest_path}}]",
+          "refId": "B"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "meshtastic_x1_environment_relative_humidity_percent{node_id=~\"$node_id\", ingest_path=~\"$ingest_path\"}",
+          "legendFormat": "Humidity {{node_id}} [{{ingest_path}}]",
+          "refId": "C"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "meshtastic_x1_telemetry_environment_metrics_relative_humidity{node_id=~\"$node_id\", ingest_path=~\"$ingest_path\"}",
+          "legendFormat": "Humidity {{node_id}} [{{ingest_path}}]",
+          "refId": "D"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "meshtastic_x1_environment_barometric_pressure_hpa{node_id=~\"$node_id\", ingest_path=~\"$ingest_path\"}",
+          "legendFormat": "Pressure {{node_id}} [{{ingest_path}}]",
+          "refId": "E"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "meshtastic_x1_telemetry_environment_metrics_barometric_pressure{node_id=~\"$node_id\", ingest_path=~\"$ingest_path\"}",
+          "legendFormat": "Pressure {{node_id}} [{{ingest_path}}]",
+          "refId": "F"
+        }
+      ],
+      "title": "X1 Environment Telemetry (Temp / Humidity / Pressure)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "decimals": 5,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "blue", "value": null }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": { "id": "byRegexp", "options": "^Alt.*" },
+            "properties": [
+              { "id": "unit", "value": "lengthm" },
+              { "id": "decimals", "value": 1 }
+            ]
+          },
+          {
+            "matcher": { "id": "byRegexp", "options": "^Sats.*" },
+            "properties": [
+              { "id": "unit", "value": "none" },
+              { "id": "decimals", "value": 0 },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    { "color": "red", "value": null },
+                    { "color": "orange", "value": 4 },
+                    { "color": "green", "value": 6 }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": { "id": "byRegexp", "options": "^Speed.*" },
+            "properties": [
+              { "id": "unit", "value": "velocityms" },
+              { "id": "decimals", "value": 2 }
+            ]
+          }
+        ]
+      },
+      "gridPos": { "h": 6, "w": 12, "x": 0, "y": 62 },
+      "id": 36,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "textMode": "auto"
+      },
+      "pluginVersion": "9.0.0",
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "meshtastic_x1_position_latitude_degrees{node_id=~\"$node_id\", ingest_path=~\"$ingest_path\"}",
+          "format": "time_series",
+          "instant": true,
+          "legendFormat": "Lat {{node_id}} [{{ingest_path}}]",
+          "range": false,
+          "refId": "A"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "meshtastic_x1_position_longitude_degrees{node_id=~\"$node_id\", ingest_path=~\"$ingest_path\"}",
+          "format": "time_series",
+          "instant": true,
+          "legendFormat": "Lon {{node_id}} [{{ingest_path}}]",
+          "range": false,
+          "refId": "B"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "meshtastic_x1_position_altitude_meters{node_id=~\"$node_id\", ingest_path=~\"$ingest_path\"}",
+          "format": "time_series",
+          "instant": true,
+          "legendFormat": "Alt {{node_id}} [{{ingest_path}}]",
+          "range": false,
+          "refId": "C"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "meshtastic_x1_position_altitude{node_id=~\"$node_id\", ingest_path=~\"$ingest_path\"}",
+          "format": "time_series",
+          "instant": true,
+          "legendFormat": "Alt {{node_id}} [{{ingest_path}}]",
+          "range": false,
+          "refId": "D"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "meshtastic_x1_position_sats_in_view{node_id=~\"$node_id\", ingest_path=~\"$ingest_path\"}",
+          "format": "time_series",
+          "instant": true,
+          "legendFormat": "Sats {{node_id}} [{{ingest_path}}]",
+          "range": false,
+          "refId": "E"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "meshtastic_x1_position_ground_speed_mps{node_id=~\"$node_id\", ingest_path=~\"$ingest_path\"}",
+          "format": "time_series",
+          "instant": true,
+          "legendFormat": "Speed {{node_id}} [{{ingest_path}}]",
+          "range": false,
+          "refId": "F"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "meshtastic_x1_position_ground_speed{node_id=~\"$node_id\", ingest_path=~\"$ingest_path\"}",
+          "format": "time_series",
+          "instant": true,
+          "legendFormat": "Speed {{node_id}} [{{ingest_path}}]",
+          "range": false,
+          "refId": "G"
+        }
+      ],
+      "title": "X1 GNSS Position & Fix Summary",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "showPoints": "auto"
+          },
+          "min": 0
+        },
+        "overrides": [
+          {
+            "matcher": { "id": "byRegexp", "options": "^Speed.*" },
+            "properties": [
+              { "id": "unit", "value": "velocityms" },
+              { "id": "custom.axisPlacement", "value": "right" }
+            ]
+          }
+        ]
+      },
+      "gridPos": { "h": 6, "w": 12, "x": 12, "y": 62 },
+      "id": 37,
+      "options": {
+        "legend": { "calcs": ["lastNotNull", "min", "max"], "displayMode": "table", "placement": "bottom", "showLegend": true },
+        "tooltip": { "mode": "multi", "sort": "none" }
+      },
+      "pluginVersion": "9.0.0",
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "meshtastic_x1_position_sats_in_view{node_id=~\"$node_id\", ingest_path=~\"$ingest_path\"}",
+          "legendFormat": "Sats {{node_id}} [{{ingest_path}}]",
+          "refId": "A"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "meshtastic_x1_position_pdop{node_id=~\"$node_id\", ingest_path=~\"$ingest_path\"}",
+          "legendFormat": "PDOP {{node_id}} [{{ingest_path}}]",
+          "refId": "B"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "meshtastic_x1_position_hdop{node_id=~\"$node_id\", ingest_path=~\"$ingest_path\"}",
+          "legendFormat": "HDOP {{node_id}} [{{ingest_path}}]",
+          "refId": "C"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "meshtastic_x1_position_ground_speed_mps{node_id=~\"$node_id\", ingest_path=~\"$ingest_path\"}",
+          "legendFormat": "Speed {{node_id}} [{{ingest_path}}]",
+          "refId": "D"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "meshtastic_x1_position_ground_speed{node_id=~\"$node_id\", ingest_path=~\"$ingest_path\"}",
+          "legendFormat": "Speed {{node_id}} [{{ingest_path}}]",
+          "refId": "E"
+        }
+      ],
+      "title": "X1 GNSS Satellites, PDOP, HDOP & Speed",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "custom": {
+            "axisLabel": "Latitude (°)",
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "showPoints": "auto"
+          },
+          "decimals": 6,
+          "unit": "degree"
+        },
+        "overrides": [
+          {
+            "matcher": { "id": "byRegexp", "options": "^Lon.*" },
+            "properties": [
+              { "id": "custom.axisPlacement", "value": "right" },
+              { "id": "custom.axisLabel", "value": "Longitude (°)" }
+            ]
+          }
+        ]
+      },
+      "gridPos": { "h": 7, "w": 24, "x": 0, "y": 68 },
+      "id": 57,
+      "options": {
+        "legend": { "calcs": ["lastNotNull", "min", "max"], "displayMode": "table", "placement": "bottom", "showLegend": true },
+        "tooltip": { "mode": "multi", "sort": "none" }
+      },
+      "pluginVersion": "9.0.0",
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "meshtastic_x1_position_latitude_degrees{node_id=~\"$node_id\", ingest_path=~\"$ingest_path\"}",
+          "legendFormat": "Lat {{node_id}} [{{ingest_path}}]",
+          "refId": "A"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "meshtastic_x1_latitude_degrees{node_id=~\"$node_id\", ingest_path=~\"$ingest_path\"}",
+          "legendFormat": "Lat {{node_id}} [{{ingest_path}}]",
+          "refId": "B"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "meshtastic_x1_position_longitude_degrees{node_id=~\"$node_id\", ingest_path=~\"$ingest_path\"}",
+          "legendFormat": "Lon {{node_id}} [{{ingest_path}}]",
+          "refId": "C"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "meshtastic_x1_longitude_degrees{node_id=~\"$node_id\", ingest_path=~\"$ingest_path\"}",
+          "legendFormat": "Lon {{node_id}} [{{ingest_path}}]",
+          "refId": "D"
+        }
+      ],
+      "title": "X1 GNSS GPS Latitude & Longitude History",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "decimals": 6,
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 12, "w": 24, "x": 0, "y": 75 },
+      "id": 58,
+      "options": {
+        "basemap": {
+          "config": {
+            "attribution": "<a href=\"https://maps.gsi.go.jp/development/ichiran.html\">国土地理院</a>",
+            "maxZoom": 18,
+            "minZoom": 2,
+            "url": "https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.png"
+          },
+          "name": "国土地理院 標準地図 (GSI)",
+          "type": "xyz"
+        },
+        "controls": {
+          "mouseWheelZoom": true,
+          "showAttribution": true,
+          "showDebug": false,
+          "showMeasure": false,
+          "showScale": true,
+          "showZoom": true
+        },
+        "layers": [
+          {
+            "config": {
+              "showLegend": true,
+              "style": {
+                "color": { "fixed": "dark-green" },
+                "opacity": 0.9,
+                "rotation": { "fixed": 0, "max": 360, "min": -360, "mode": "mod" },
+                "size": { "fixed": 8, "max": 15, "min": 2 },
+                "symbol": { "fixed": "img/icons/marker/circle.svg", "mode": "fixed" },
+                "symbolAlign": { "horizontal": "center", "vertical": "center" },
+                "text": { "field": "ingest_path", "fixed": "", "mode": "field" },
+                "textConfig": {
+                  "fontSize": 12,
+                  "offsetX": 0,
+                  "offsetY": -14,
+                  "textAlign": "center",
+                  "textBaseline": "middle"
+                }
+              }
+            },
+            "location": {
+              "latitude": "latitude",
+              "longitude": "longitude",
+              "mode": "coords"
+            },
+            "name": "X1 GNSS Nodes",
+            "tooltip": true,
+            "type": "markers"
+          }
+        ],
+        "tooltip": { "mode": "details" },
+        "view": {
+          "allLayers": true,
+          "id": "coords",
+          "lat": 35.68,
+          "lon": 139.76,
+          "zoom": 6
+        }
+      },
+      "pluginVersion": "9.0.0",
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "max by (node_id, ingest_path, gateway_id) (meshtastic_x1_position_latitude_degrees{node_id=~\"$node_id\", ingest_path=~\"$ingest_path\"} or meshtastic_x1_latitude_degrees{node_id=~\"$node_id\", ingest_path=~\"$ingest_path\"})",
+          "format": "table",
+          "instant": true,
+          "range": false,
+          "refId": "A"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "max by (node_id, ingest_path, gateway_id) (meshtastic_x1_position_longitude_degrees{node_id=~\"$node_id\", ingest_path=~\"$ingest_path\"} or meshtastic_x1_longitude_degrees{node_id=~\"$node_id\", ingest_path=~\"$ingest_path\"})",
+          "format": "table",
+          "instant": true,
+          "range": false,
+          "refId": "B"
+        }
+      ],
+      "title": "X1 GNSS Location Map (国土地理院 / GSI)",
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "indexByName": {},
+            "renameByName": {
+              "Value #A": "latitude",
+              "Value #B": "longitude"
+            }
+          }
+        }
+      ],
+      "type": "geomap"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "showPoints": "auto"
+          },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 7, "w": 12, "x": 0, "y": 87 },
+      "id": 38,
+      "options": {
+        "legend": { "calcs": ["lastNotNull", "max"], "displayMode": "table", "placement": "bottom", "showLegend": true },
+        "tooltip": { "mode": "multi", "sort": "desc" }
+      },
+      "pluginVersion": "9.0.0",
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "meshtastic_x1_local_stats_num_packets_tx{node_id=~\"$node_id\", ingest_path=~\"$ingest_path\"} or meshtastic_x1_telemetry_local_stats_num_packets_tx{node_id=~\"$node_id\", ingest_path=~\"$ingest_path\"}",
+          "legendFormat": "TX {{node_id}} [{{ingest_path}}]",
+          "refId": "A"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "meshtastic_x1_local_stats_num_packets_rx{node_id=~\"$node_id\", ingest_path=~\"$ingest_path\"} or meshtastic_x1_telemetry_local_stats_num_packets_rx{node_id=~\"$node_id\", ingest_path=~\"$ingest_path\"}",
+          "legendFormat": "RX {{node_id}} [{{ingest_path}}]",
+          "refId": "B"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "meshtastic_x1_local_stats_num_packets_rx_bad{node_id=~\"$node_id\", ingest_path=~\"$ingest_path\"} or meshtastic_x1_telemetry_local_stats_num_packets_rx_bad{node_id=~\"$node_id\", ingest_path=~\"$ingest_path\"}",
+          "legendFormat": "RX Bad {{node_id}} [{{ingest_path}}]",
+          "refId": "C"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "meshtastic_x1_local_stats_num_rx_dupe{node_id=~\"$node_id\", ingest_path=~\"$ingest_path\"} or meshtastic_x1_telemetry_local_stats_num_rx_dupe{node_id=~\"$node_id\", ingest_path=~\"$ingest_path\"}",
+          "legendFormat": "RX Dupe {{node_id}} [{{ingest_path}}]",
+          "refId": "D"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "meshtastic_x1_local_stats_num_tx_relay{node_id=~\"$node_id\", ingest_path=~\"$ingest_path\"} or meshtastic_x1_telemetry_local_stats_num_tx_relay{node_id=~\"$node_id\", ingest_path=~\"$ingest_path\"}",
+          "legendFormat": "TX Relay {{node_id}} [{{ingest_path}}]",
+          "refId": "E"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "meshtastic_x1_local_stats_num_tx_dropped{node_id=~\"$node_id\", ingest_path=~\"$ingest_path\"} or meshtastic_x1_telemetry_local_stats_num_tx_dropped{node_id=~\"$node_id\", ingest_path=~\"$ingest_path\"}",
+          "legendFormat": "TX Dropped {{node_id}} [{{ingest_path}}]",
+          "refId": "F"
+        }
+      ],
+      "title": "X1 LocalStats Packet Counters",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "showPoints": "auto"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": { "id": "byRegexp", "options": "^Heap.*" },
+            "properties": [
+              { "id": "unit", "value": "bytes" },
+              { "id": "custom.axisPlacement", "value": "right" }
+            ]
+          },
+          {
+            "matcher": { "id": "byRegexp", "options": "^Noise.*" },
+            "properties": [
+              { "id": "unit", "value": "dBm" },
+              { "id": "custom.axisPlacement", "value": "right" }
+            ]
+          }
+        ]
+      },
+      "gridPos": { "h": 7, "w": 12, "x": 12, "y": 87 },
+      "id": 39,
+      "options": {
+        "legend": { "calcs": ["lastNotNull", "min", "max"], "displayMode": "table", "placement": "bottom", "showLegend": true },
+        "tooltip": { "mode": "multi", "sort": "none" }
+      },
+      "pluginVersion": "9.0.0",
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "meshtastic_x1_local_stats_num_online_nodes{node_id=~\"$node_id\", ingest_path=~\"$ingest_path\"} or meshtastic_x1_telemetry_local_stats_num_online_nodes{node_id=~\"$node_id\", ingest_path=~\"$ingest_path\"}",
+          "legendFormat": "Online Nodes {{node_id}} [{{ingest_path}}]",
+          "refId": "A"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "meshtastic_x1_local_stats_num_total_nodes{node_id=~\"$node_id\", ingest_path=~\"$ingest_path\"} or meshtastic_x1_telemetry_local_stats_num_total_nodes{node_id=~\"$node_id\", ingest_path=~\"$ingest_path\"}",
+          "legendFormat": "Total Nodes {{node_id}} [{{ingest_path}}]",
+          "refId": "B"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "meshtastic_x1_local_stats_heap_free_bytes{node_id=~\"$node_id\", ingest_path=~\"$ingest_path\"} or meshtastic_x1_telemetry_local_stats_heap_free_bytes{node_id=~\"$node_id\", ingest_path=~\"$ingest_path\"}",
+          "legendFormat": "Heap Free {{node_id}} [{{ingest_path}}]",
+          "refId": "C"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "meshtastic_x1_local_stats_heap_total_bytes{node_id=~\"$node_id\", ingest_path=~\"$ingest_path\"} or meshtastic_x1_telemetry_local_stats_heap_total_bytes{node_id=~\"$node_id\", ingest_path=~\"$ingest_path\"}",
+          "legendFormat": "Heap Total {{node_id}} [{{ingest_path}}]",
+          "refId": "D"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "meshtastic_x1_local_stats_noise_floor_dbm{node_id=~\"$node_id\", ingest_path=~\"$ingest_path\"} or meshtastic_x1_telemetry_local_stats_noise_floor{node_id=~\"$node_id\", ingest_path=~\"$ingest_path\"}",
+          "legendFormat": "Noise Floor {{node_id}} [{{ingest_path}}]",
+          "refId": "E"
+        }
+      ],
+      "title": "X1 LocalStats Mesh Nodes, Heap & Noise Floor",
+      "type": "timeseries"
+    },
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 94 },
+      "id": 40,
+      "title": "5. LoRa RF Quality & Path Comparison (esp32_lora vs android_mqtt)",
+      "type": "row"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "orange", "value": 300 },
+              { "color": "red", "value": 900 }
+            ]
+          },
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 5, "w": 8, "x": 0, "y": 95 },
+      "id": 41,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "textMode": "auto"
+      },
+      "pluginVersion": "9.0.0",
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "time() - meshtastic_x1_last_seen_timestamp_seconds{node_id=~\"$node_id\", ingest_path=~\"$ingest_path\"}",
+          "format": "time_series",
+          "instant": true,
+          "legendFormat": "{{node_id}} [{{ingest_path}}]",
+          "range": false,
+          "refId": "A"
+        }
+      ],
+      "title": "Packet Staleness by Ingest Path",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "blue", "value": null }
+            ]
+          },
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 5, "w": 8, "x": 8, "y": 95 },
+      "id": 42,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "textMode": "auto"
+      },
+      "pluginVersion": "9.0.0",
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "meshtastic_x1_last_packet_id{node_id=~\"$node_id\", ingest_path=~\"$ingest_path\"}",
+          "format": "time_series",
+          "instant": true,
+          "legendFormat": "{{node_id}} [{{ingest_path}}]",
+          "range": false,
+          "refId": "A"
+        }
+      ],
+      "title": "Last Packet ID by Ingest Path",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null }
+            ]
+          },
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 5, "w": 8, "x": 16, "y": 95 },
+      "id": 43,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "textMode": "auto"
+      },
+      "pluginVersion": "9.0.0",
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "meshtastic_x1_hop_start{node_id=~\"$node_id\", ingest_path=~\"$ingest_path\"}",
+          "format": "time_series",
+          "instant": true,
+          "legendFormat": "Hop Start {{node_id}}",
+          "range": false,
+          "refId": "A"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "meshtastic_x1_hop_limit{node_id=~\"$node_id\", ingest_path=~\"$ingest_path\"}",
+          "format": "time_series",
+          "instant": true,
+          "legendFormat": "Hop Limit {{node_id}}",
+          "range": false,
+          "refId": "B"
+        }
+      ],
+      "title": "LoRa Hop Start & Hop Limit",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "showPoints": "auto"
+          },
+          "unit": "dBm"
+        },
+        "overrides": [
+          {
+            "matcher": { "id": "byRegexp", "options": "^SNR.*" },
+            "properties": [
+              { "id": "unit", "value": "dB" },
+              { "id": "custom.axisPlacement", "value": "right" }
+            ]
+          }
+        ]
+      },
+      "gridPos": { "h": 7, "w": 12, "x": 0, "y": 100 },
+      "id": 44,
+      "options": {
+        "legend": { "calcs": ["lastNotNull", "min", "mean", "max"], "displayMode": "table", "placement": "bottom", "showLegend": true },
+        "tooltip": { "mode": "multi", "sort": "none" }
+      },
+      "pluginVersion": "9.0.0",
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "meshtastic_x1_rx_rssi_dbm{node_id=~\"$node_id\", ingest_path=~\"$ingest_path\"}",
+          "legendFormat": "RSSI {{node_id}} ({{gateway_id}})",
+          "refId": "A"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "meshtastic_x1_rx_snr_db{node_id=~\"$node_id\", ingest_path=~\"$ingest_path\"}",
+          "legendFormat": "SNR {{node_id}} ({{gateway_id}})",
+          "refId": "B"
+        }
+      ],
+      "title": "LoRa RX RSSI & SNR (esp32_lora)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 15,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "showPoints": "never"
+          },
+          "min": 0,
+          "unit": "pps"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 7, "w": 12, "x": 12, "y": 100 },
+      "id": 45,
+      "options": {
+        "legend": { "calcs": ["lastNotNull", "mean", "max"], "displayMode": "table", "placement": "bottom", "showLegend": true },
+        "tooltip": { "mode": "multi", "sort": "desc" }
+      },
+      "pluginVersion": "9.0.0",
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "rate(meshtastic_x1_packets_total{node_id=~\"$node_id\", ingest_path=~\"$ingest_path\"}[5m])",
+          "legendFormat": "{{node_id}} [{{ingest_path}}] {{portnum}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Packet Ingest Rate Comparison (5m)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "showPoints": "never"
+          },
+          "min": 0,
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 6, "w": 12, "x": 0, "y": 107 },
+      "id": 46,
+      "options": {
+        "legend": { "calcs": ["lastNotNull", "max"], "displayMode": "table", "placement": "bottom", "showLegend": true },
+        "tooltip": { "mode": "multi", "sort": "desc" }
+      },
+      "pluginVersion": "9.0.0",
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "time() - meshtastic_x1_last_seen_timestamp_seconds{node_id=~\"$node_id\", ingest_path=~\"$ingest_path\"}",
+          "legendFormat": "Staleness {{node_id}} [{{ingest_path}}]",
+          "refId": "A"
+        }
+      ],
+      "title": "Packet Staleness History",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "lineInterpolation": "stepAfter",
+            "lineWidth": 2,
+            "showPoints": "auto"
+          },
+          "decimals": 0,
+          "min": 0
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 6, "w": 12, "x": 12, "y": 107 },
+      "id": 47,
+      "options": {
+        "legend": { "calcs": ["lastNotNull", "max"], "displayMode": "table", "placement": "bottom", "showLegend": true },
+        "tooltip": { "mode": "multi", "sort": "none" }
+      },
+      "pluginVersion": "9.0.0",
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "meshtastic_x1_hop_start{node_id=~\"$node_id\", ingest_path=~\"$ingest_path\"}",
+          "legendFormat": "Hop Start {{node_id}}",
+          "refId": "A"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "meshtastic_x1_hop_limit{node_id=~\"$node_id\", ingest_path=~\"$ingest_path\"}",
+          "legendFormat": "Hop Limit {{node_id}}",
+          "refId": "B"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "meshtastic_x1_hop_start{node_id=~\"$node_id\", ingest_path=~\"$ingest_path\"} - meshtastic_x1_hop_limit{node_id=~\"$node_id\", ingest_path=~\"$ingest_path\"}",
+          "legendFormat": "Hops Used {{node_id}}",
+          "refId": "C"
+        }
+      ],
+      "title": "LoRa Hop Start, Limit & Hops Used",
+      "type": "timeseries"
+    },
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 113 },
+      "id": 50,
+      "title": "6. Exporter Self-Metrics (x1_lora_exporter & x1_exporter)",
+      "type": "row"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "mappings": [
+            {
+              "options": {
+                "0": { "color": "red", "index": 0, "text": "DOWN" },
+                "1": { "color": "green", "index": 1, "text": "READY" }
+              },
+              "type": "value"
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "red", "value": null },
+              { "color": "green", "value": 1 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 5, "w": 6, "x": 0, "y": 114 },
+      "id": 51,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "textMode": "auto"
+      },
+      "pluginVersion": "9.0.0",
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "x1_lora_exporter_radio_ready{job=\"sensecap-x1-lora\", gateway_id=~\"$gateway_id\"}",
+          "format": "time_series",
+          "instant": true,
+          "legendFormat": "LoRa Radio ({{gateway_id}})",
+          "range": false,
+          "refId": "A"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "x1_exporter_mqtt_connected",
+          "format": "time_series",
+          "instant": true,
+          "legendFormat": "MQTT Connected",
+          "range": false,
+          "refId": "B"
+        }
+      ],
+      "title": "Exporter Readiness",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "orange", "value": null },
+              { "color": "green", "value": 300 }
+            ]
+          },
+          "unit": "dtdurations"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 5, "w": 6, "x": 6, "y": 114 },
+      "id": 52,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "textMode": "auto"
+      },
+      "pluginVersion": "9.0.0",
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "x1_lora_exporter_uptime_seconds{job=\"sensecap-x1-lora\", gateway_id=~\"$gateway_id\"}",
+          "format": "time_series",
+          "instant": true,
+          "legendFormat": "LoRa Exporter ({{gateway_id}})",
+          "range": false,
+          "refId": "A"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "x1_exporter_uptime_seconds",
+          "format": "time_series",
+          "instant": true,
+          "legendFormat": "MQTT Exporter",
+          "range": false,
+          "refId": "B"
+        }
+      ],
+      "title": "Exporter Uptime",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "orange", "value": 1 },
+              { "color": "red", "value": 10 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 5, "w": 6, "x": 12, "y": 114 },
+      "id": 53,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "textMode": "auto"
+      },
+      "pluginVersion": "9.0.0",
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "x1_exporter_mqtt_reconnects_total",
+          "format": "time_series",
+          "instant": true,
+          "legendFormat": "MQTT Reconnects",
+          "range": false,
+          "refId": "A"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "x1_lora_exporter_nodes_dropped_total{job=\"sensecap-x1-lora\", gateway_id=~\"$gateway_id\"}",
+          "format": "time_series",
+          "instant": true,
+          "legendFormat": "LoRa Nodes Dropped ({{gateway_id}})",
+          "range": false,
+          "refId": "B"
+        }
+      ],
+      "title": "MQTT Reconnects & Dropped Nodes",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "blue", "value": null }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 5, "w": 6, "x": 18, "y": 114 },
+      "id": 54,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "textMode": "auto"
+      },
+      "pluginVersion": "9.0.0",
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "x1_lora_exporter_rx_packets_total{job=\"sensecap-x1-lora\", gateway_id=~\"$gateway_id\"}",
+          "format": "time_series",
+          "instant": true,
+          "legendFormat": "LoRa RX ({{gateway_id}})",
+          "range": false,
+          "refId": "A"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "x1_lora_exporter_protobuf_decode_success_total{job=\"sensecap-x1-lora\", gateway_id=~\"$gateway_id\"}",
+          "format": "time_series",
+          "instant": true,
+          "legendFormat": "LoRa Decoded ({{gateway_id}})",
+          "range": false,
+          "refId": "B"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "x1_exporter_protobuf_decode_success_total",
+          "format": "time_series",
+          "instant": true,
+          "legendFormat": "MQTT Decoded",
+          "range": false,
+          "refId": "C"
+        }
+      ],
+      "title": "Total RX & Decoded Packets",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 15,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "showPoints": "never"
+          },
+          "min": 0,
+          "unit": "pps"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 7, "w": 12, "x": 0, "y": 119 },
+      "id": 55,
+      "options": {
+        "legend": { "calcs": ["lastNotNull", "mean", "max"], "displayMode": "table", "placement": "bottom", "showLegend": true },
+        "tooltip": { "mode": "multi", "sort": "desc" }
+      },
+      "pluginVersion": "9.0.0",
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "rate(x1_lora_exporter_rx_packets_total{job=\"sensecap-x1-lora\", gateway_id=~\"$gateway_id\"}[5m])",
+          "legendFormat": "LoRa RX ({{gateway_id}})",
+          "refId": "A"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "rate(x1_lora_exporter_protobuf_decode_success_total{job=\"sensecap-x1-lora\", gateway_id=~\"$gateway_id\"}[5m])",
+          "legendFormat": "LoRa Decode OK ({{gateway_id}})",
+          "refId": "B"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "rate(x1_exporter_protobuf_decode_success_total[5m])",
+          "legendFormat": "MQTT Decode OK",
+          "refId": "C"
+        }
+      ],
+      "title": "Exporter RX & Protobuf Decode Success Rate (5m)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 15,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "showPoints": "never"
+          },
+          "min": 0,
+          "unit": "pps"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 7, "w": 12, "x": 12, "y": 119 },
+      "id": 56,
+      "options": {
+        "legend": { "calcs": ["lastNotNull", "mean", "max"], "displayMode": "table", "placement": "bottom", "showLegend": true },
+        "tooltip": { "mode": "multi", "sort": "desc" }
+      },
+      "pluginVersion": "9.0.0",
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "rate(x1_lora_exporter_protobuf_decode_errors_total{job=\"sensecap-x1-lora\", gateway_id=~\"$gateway_id\"}[5m])",
+          "legendFormat": "LoRa Error {{reason}} ({{gateway_id}})",
+          "refId": "A"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "rate(x1_exporter_protobuf_decode_errors_total[5m])",
+          "legendFormat": "MQTT Error {{reason}}",
+          "refId": "B"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "rate(x1_lora_exporter_unsupported_packets_total{job=\"sensecap-x1-lora\", gateway_id=~\"$gateway_id\"}[5m])",
+          "legendFormat": "LoRa Unsupported port={{portnum}} ({{gateway_id}})",
+          "refId": "C"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "editorMode": "code",
+          "expr": "rate(x1_exporter_unsupported_packets_total[5m])",
+          "legendFormat": "MQTT Unsupported port={{portnum}}",
+          "refId": "D"
+        }
+      ],
+      "title": "Decode Errors & Unsupported Packets Rate (5m)",
+      "type": "timeseries"
+    },
+    {
+      "gridPos": { "h": 4, "w": 24, "x": 0, "y": 126 },
+      "id": 59,
+      "options": {
+        "content": "## License & Attribution\n\nThis repository is licensed under the MIT License (see [LICENSE](../LICENSE)). Map tiles are provided by 国土地理院 / 国土地理院タイル ([attribution](https://maps.gsi.go.jp/development/ichiran.html)).\n\nThis panel sits cleanly on the bottom row; deleting it leaves no layout gap.",
+        "mode": "markdown"
+      },
+      "title": "License & Attribution",
+      "type": "text"
+    }
+  ],
+  "refresh": "15s",
+  "schemaVersion": 38,
+  "style": "dark",
+  "tags": [
+    "esp32",
+    "esp32-s3",
+    "xiao-sense",
+    "bme280",
+    "bh1750",
+    "meshtastic",
+    "sensecap-x1",
+    "lora",
+    "mqtt",
+    "victoriametrics"
+  ],
+  "templating": {
+    "list": [
+      {
+        "allValue": ".+",
+        "current": { "selected": true, "text": "All", "value": "$__all" },
+        "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+        "definition": "label_values(up{job=\"esp32-exporter\"}, instance)",
+        "hide": 0,
+        "includeAll": true,
+        "multi": true,
+        "name": "instance",
+        "options": [],
+        "query": {
+          "query": "label_values(up{job=\"esp32-exporter\"}, instance)",
+          "refId": "StandardVariableQuery"
+        },
+        "refresh": 1,
+        "regex": "",
+        "skipUrlSync": false,
+        "sort": 1,
+        "type": "query"
+      },
+      {
+        "current": { "selected": true, "text": "All", "value": "$__all" },
+        "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+        "definition": "label_values({__name__=~\"esp32s3_uptime_seconds|meshtastic_x1_last_seen_timestamp_seconds\"}, gateway_id)",
+        "hide": 0,
+        "includeAll": true,
+        "multi": true,
+        "name": "gateway_id",
+        "options": [],
+        "query": {
+          "query": "label_values({__name__=~\"esp32s3_uptime_seconds|meshtastic_x1_last_seen_timestamp_seconds\"}, gateway_id)",
+          "refId": "StandardVariableQuery"
+        },
+        "refresh": 1,
+        "regex": "",
+        "skipUrlSync": false,
+        "sort": 1,
+        "type": "query"
+      },
+      {
+        "current": { "selected": true, "text": "All", "value": "$__all" },
+        "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+        "definition": "label_values(meshtastic_x1_last_seen_timestamp_seconds, node_id)",
+        "hide": 0,
+        "includeAll": true,
+        "multi": true,
+        "name": "node_id",
+        "options": [],
+        "query": {
+          "query": "label_values(meshtastic_x1_last_seen_timestamp_seconds, node_id)",
+          "refId": "StandardVariableQuery"
+        },
+        "refresh": 1,
+        "regex": "",
+        "skipUrlSync": false,
+        "sort": 1,
+        "type": "query"
+      },
+      {
+        "current": { "selected": true, "text": "All", "value": "$__all" },
+        "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+        "definition": "label_values(meshtastic_x1_last_seen_timestamp_seconds, ingest_path)",
+        "hide": 0,
+        "includeAll": true,
+        "multi": true,
+        "name": "ingest_path",
+        "options": [],
+        "query": {
+          "query": "label_values(meshtastic_x1_last_seen_timestamp_seconds, ingest_path)",
+          "refId": "StandardVariableQuery"
+        },
+        "refresh": 1,
+        "regex": "",
+        "skipUrlSync": false,
+        "sort": 1,
+        "type": "query"
+      }
+    ]
+  },
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "timepicker": {
+    "refresh_intervals": ["5s", "15s", "30s", "1m", "5m"],
+    "time_options": ["15m", "1h", "6h", "12h", "24h", "2d", "7d", "30d"]
+  },
+  "timezone": "browser",
+  "title": "ESP32-S3, Sense & SenseCAP X1 Telemetry",
+  "uid": "esp32-s3-sense-x1-telemetry",
+  "version": 1,
+  "weekStart": ""
+}
