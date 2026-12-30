@@ -205,19 +205,48 @@ void low_load_metrics(Buf &b, const char *gw, bool wifi_up, const wifi_ap_record
         }
     }
 #endif
-    if (g_cfg.wifi_csi_read != nullptr) {
-        bool ready = false;
-        std::uint32_t frames = 0;
-        float amplitude = 0, motion = 0;
-        const bool available = g_cfg.wifi_csi_read(&ready, &frames, &amplitude, &motion);
+    feat_metrics_wifi_csi_stats_t csi_stats{};
+    bool csi_available = false;
+    bool csi_ready = false;
+    std::uint32_t csi_frames = 0;
+    float csi_amplitude = 0.0f, csi_motion = 0.0f;
+    if (g_cfg.wifi_csi_stats_read != nullptr) {
+        csi_available = g_cfg.wifi_csi_stats_read(&csi_stats);
+        csi_ready = csi_available && csi_stats.ready;
+        csi_frames = csi_available ? csi_stats.frames_total : 0;
+        csi_amplitude = csi_available ? csi_stats.amplitude_mean : 0.0f;
+        csi_motion = csi_available ? csi_stats.motion_score : 0.0f;
+    } else if (g_cfg.wifi_csi_read != nullptr) {
+        csi_available = g_cfg.wifi_csi_read(&csi_ready, &csi_frames, &csi_amplitude, &csi_motion);
+    }
+    if (g_cfg.wifi_csi_read != nullptr || g_cfg.wifi_csi_stats_read != nullptr) {
         put(b, "# TYPE esp32s3_wifi_csi_ready gauge\nesp32s3_wifi_csi_ready{gateway_id=\"%s\"} %u\n", gw,
-            available && ready ? 1U : 0U);
+            csi_available && csi_ready ? 1U : 0U);
         put(b, "# TYPE esp32s3_wifi_csi_frames_total counter\nesp32s3_wifi_csi_frames_total{gateway_id=\"%s\"} %lu\n", gw,
-            available ? static_cast<unsigned long>(frames) : 0UL);
+            csi_available ? static_cast<unsigned long>(csi_frames) : 0UL);
         put(b, "# TYPE esp32s3_wifi_csi_amplitude_mean gauge\nesp32s3_wifi_csi_amplitude_mean{gateway_id=\"%s\"} %.3f\n", gw,
-            available && ready && std::isfinite(amplitude) ? static_cast<double>(amplitude) : 0.0);
+            csi_available && csi_ready && std::isfinite(csi_amplitude) ? static_cast<double>(csi_amplitude) : 0.0);
         put(b, "# TYPE esp32s3_wifi_csi_motion_score gauge\nesp32s3_wifi_csi_motion_score{gateway_id=\"%s\"} %.3f\n", gw,
-            available && ready && std::isfinite(motion) ? static_cast<double>(motion) : 0.0);
+            csi_available && csi_ready && std::isfinite(csi_motion) ? static_cast<double>(csi_motion) : 0.0);
+    }
+    if (g_cfg.wifi_csi_stats_read != nullptr) {
+        const feat_metrics_wifi_csi_stats_t &s = csi_stats;
+        put(b, "# TYPE esp32s3_wifi_csi_motion_score_max gauge\n");
+        put(b, "esp32s3_wifi_csi_motion_score_max{gateway_id=\"%s\"} %.3f\n", gw,
+            csi_available && std::isfinite(s.motion_score_max) ? static_cast<double>(s.motion_score_max) : 0.0);
+        put(b, "# TYPE esp32s3_wifi_csi_motion_score_stddev gauge\nesp32s3_wifi_csi_motion_score_stddev{gateway_id=\"%s\"} %.3f\n", gw,
+            csi_available && std::isfinite(s.motion_score_stddev) ? static_cast<double>(s.motion_score_stddev) : 0.0);
+        put(b, "# TYPE esp32s3_wifi_csi_amplitude_variance gauge\nesp32s3_wifi_csi_amplitude_variance{gateway_id=\"%s\"} %.3f\n", gw,
+            csi_available && std::isfinite(s.amplitude_variance) ? static_cast<double>(s.amplitude_variance) : 0.0);
+        put(b, "# TYPE esp32s3_wifi_csi_motion_peak_timestamp_seconds gauge\nesp32s3_wifi_csi_motion_peak_timestamp_seconds{gateway_id=\"%s\"} %.3f\n", gw,
+            csi_available && std::isfinite(s.motion_peak_timestamp_seconds) ? s.motion_peak_timestamp_seconds : 0.0);
+        put(b, "# TYPE esp32s3_wifi_csi_src_frames_total counter\n");
+        for (std::size_t i = 0; csi_available && i < s.src_count && i < FEAT_METRICS_WIFI_CSI_MAX_KNOWN_MACS; ++i) {
+            if (s.src_counts[i].frames == 0) continue;
+            const std::uint8_t *m = s.src_counts[i].mac;
+            put(b, "esp32s3_wifi_csi_src_frames_total{gateway_id=\"%s\",src_mac=\"%02x:%02x:%02x:%02x:%02x:%02x\"} %lu\n",
+                gw, m[0], m[1], m[2], m[3], m[4], m[5], static_cast<unsigned long>(s.src_counts[i].frames));
+        }
     }
 }
 

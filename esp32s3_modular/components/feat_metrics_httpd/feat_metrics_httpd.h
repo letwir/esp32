@@ -21,6 +21,21 @@ typedef std::uint32_t (*feat_metrics_uint32_fn_t)(void);
 // false => unavailable; ready=false => enabled but no sample yet. No CSI component dependency.
 typedef bool (*feat_metrics_wifi_csi_fn_t)(bool *ready, std::uint32_t *frames_total,
                                            float *amplitude_mean, float *motion_score);
+struct feat_metrics_wifi_csi_src_count_t { std::uint8_t mac[6]; std::uint32_t frames; };
+constexpr std::size_t FEAT_METRICS_WIFI_CSI_MAX_KNOWN_MACS = 8;
+struct feat_metrics_wifi_csi_stats_t {
+    bool ready;
+    std::uint32_t frames_total;
+    float amplitude_mean;
+    float motion_score;
+    float motion_score_max;
+    float motion_score_stddev;
+    float amplitude_variance;
+    double motion_peak_timestamp_seconds;
+    feat_metrics_wifi_csi_src_count_t src_counts[FEAT_METRICS_WIFI_CSI_MAX_KNOWN_MACS];
+    std::size_t src_count;
+};
+typedef bool (*feat_metrics_wifi_csi_stats_fn_t)(feat_metrics_wifi_csi_stats_t *out);
 // Sensor readers: return false (outputs NAN) when the sensor is absent => metric omitted.
 typedef bool (*feat_metrics_bme280_fn_t)(float *temperature_c, float *humidity_pct, float *pressure_hpa);
 typedef bool (*feat_metrics_float_fn_t)(float *value);
@@ -59,7 +74,8 @@ struct feat_metrics_httpd_config_t {
     bool enable_wifi_detail;
     bool enable_lwip_stats;  // also requires CONFIG_LWIP_STATS
     feat_metrics_uint32_fn_t wifi_disconnects;  // null => metric omitted; gated by enable_wifi_detail
-    feat_metrics_wifi_csi_fn_t wifi_csi_read;   // null => all CSI metrics omitted
+    feat_metrics_wifi_csi_fn_t wifi_csi_read;   // null => legacy CSI metrics omitted
+    feat_metrics_wifi_csi_stats_fn_t wifi_csi_stats_read;  // null => extended CSI metrics omitted
 };
 
 // Low-load additions default ON; LwIP statistics default OFF. Callbacks remain null.

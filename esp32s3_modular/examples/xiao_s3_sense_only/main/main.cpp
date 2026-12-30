@@ -82,6 +82,24 @@
 #endif
 
 static const char *TAG = "app";
+#if FEAT_WIFI_CSI
+static bool wifi_csi_stats_read(feat_metrics_wifi_csi_stats_t *out) {
+    if (out == nullptr) return false;
+    feat_wifi_csi_stats_t stats{};
+    const bool ok = feat_wifi_csi_read_stats(&stats);
+    out->ready = stats.ready; out->frames_total = stats.frames_total;
+    out->amplitude_mean = stats.amplitude_mean; out->motion_score = stats.motion_score;
+    out->motion_score_max = stats.motion_score_max; out->motion_score_stddev = stats.motion_score_stddev;
+    out->amplitude_variance = stats.amplitude_variance;
+    out->motion_peak_timestamp_seconds = stats.motion_peak_timestamp_seconds;
+    out->src_count = stats.src_count;
+    for (std::size_t i = 0; i < stats.src_count && i < FEAT_METRICS_WIFI_CSI_MAX_KNOWN_MACS; ++i) {
+        for (std::size_t j = 0; j < 6; ++j) out->src_counts[i].mac[j] = stats.src_counts[i].mac[j];
+        out->src_counts[i].frames = stats.src_counts[i].frames;
+    }
+    return ok;
+}
+#endif
 
 #if FEAT_TAILSCALE
 static void on_wifi_up(bool reconnect, void *) { feat_tailscale_on_wifi_up(reconnect); }
@@ -111,6 +129,7 @@ extern "C" void app_main(void) {
 #endif
 #if FEAT_WIFI_CSI
     http.wifi_csi_read = feat_wifi_csi_read;
+    http.wifi_csi_stats_read = wifi_csi_stats_read;
 #endif
     http.tasks[http.task_count++] = {"wifi_rr", feat_wifi_multi_task};
 

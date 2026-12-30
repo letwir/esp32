@@ -8,10 +8,10 @@ MUST, before any `git push` or repository/fork visibility change: audit working-
 
 ## 🗺️ Active tree and paths
 
-- Firmware := `esp32s3_modular/` (ESP-IDF v5.5.7); components⊆`esp32s3_modular/components/`; examples⊆`esp32s3_modular/examples/`.
+- Primary firmware entry point for new deployments := `esp32s3_modular/` (ESP-IDF v5.5.x); quickstart example=`esp32s3_plain`; components⊆`esp32s3_modular/components/`; examples⊆`esp32s3_modular/examples/`.
 - Examples ∈ {`esp32s3_plain`, `esp32s3_bme_bh1750`, `xiao_s3_sense_only`, `xiao_s3_sense_x1`}.
-- Dashboard=`grafana/esp32_x1_dashboard.json`; exporter=`x1_mqtt_exporter/`; vmagent snippet=`x1_mqtt_exporter/vmagent.snippet.yml`.
-- Legacy/reference ∈ {root `*.ino`, `esp32s3_sense/`, `esp32s3_x1_lora_exporter/`, `esp32s3_x1_tailscale/`}.
+- HTTP metrics=`:80/metrics`; Grafana dashboard=`grafana/esp32_x1_dashboard.json`; MQTT exporter=`x1_mqtt_exporter/`; vmagent scrape snippet=`x1_mqtt_exporter/vmagent.snippet.yml`.
+- Legacy / Archive (not recommended for new deployments): root Arduino IDE `*.ino` sketches and `config.h`; older single-purpose `esp32s3_sense/`, `esp32s3_x1_lora_exporter/`, `esp32s3_x1_tailscale/`.
 - Human docs: [Japanese](../ja/README.md), [English](../en/README.md), [modular firmware](../../esp32s3_modular/README.md).
 
 ## ⚙️ Feature defaults
@@ -43,7 +43,7 @@ All listed metric names emitted by active HTTP metrics component iff stated feat
 - Internal/PSRAM/DMA memory and stacks: `esp32_internal_heap_total_bytes` (when `FEAT_METRIC_HEAP_TOTAL=1`), `esp32_psram_total_bytes`, `esp32_dma_heap_total_bytes`, `esp32_internal_heap_free_bytes`, `esp32_internal_heap_min_free_bytes`, `esp32_internal_heap_largest_block_bytes`, `esp32_psram_free_bytes`, `esp32_psram_min_free_bytes`, `esp32_psram_largest_block_bytes`, `esp32_dma_heap_free_bytes`, `esp32_task_stack_high_water_mark_bytes` (label `task`; count/records bounded by implementation).
 - Reset/CPU/tasks/NVS/build (respective `FEAT_METRIC_*` switches): `esp32_reset_reason`, `esp32_reset_reason_info` (label `reason`), `esp32_cpu_freq_hz`, `esp32_tasks_count`, `esp32_nvs_entries_used`, `esp32_nvs_entries_free`, `esp32_nvs_entries_total`, `esp32_build_info` (labels `app_version`, `idf_version`, `chip_rev`). CPU frequency ∧ task count ≠ CPU utilization; no RunTimeStats CPU-load metric.
 - Wi-Fi detail (`FEAT_METRIC_WIFI_DETAIL=1`): `esp32s3_wifi_channel`, `esp32s3_wifi_bandwidth_mhz`, `esp32s3_wifi_phy_info` (label `phy`), `esp32s3_wifi_tx_power_dbm`, `esp32s3_wifi_disconnects_total`. Connection-dependent fields may be absent while disconnected.
-- CSI (`FEAT_WIFI_CSI=1` ∧ SDK CSI enabled): `esp32s3_wifi_csi_ready`, `esp32s3_wifi_csi_frames_total`, `esp32s3_wifi_csi_amplitude_mean`, `esp32s3_wifi_csi_motion_score`.
+- CSI (`FEAT_WIFI_CSI=1` ∧ SDK CSI enabled): `esp32s3_wifi_csi_ready`, `esp32s3_wifi_csi_frames_total`, `esp32s3_wifi_csi_amplitude_mean`, `esp32s3_wifi_csi_motion_score`, `esp32s3_wifi_csi_motion_score_max`, `esp32s3_wifi_csi_motion_score_stddev`, `esp32s3_wifi_csi_amplitude_variance`, `esp32s3_wifi_csi_motion_peak_timestamp_seconds`, `esp32s3_wifi_csi_src_frames_total` (labels `gateway_id`, `src_mac`). Window statistics use a 10-second sliding window. Peak timestamp is SNTP-synchronized Unix epoch seconds at millisecond precision (`%.3f`); before SNTP synchronization it is `0.000`. Per-source frame counts include known transmitters only: the associated AP BSSID is auto-registered and an optional allowlist can add up to 8 MAC addresses. `src_frames_total` intentionally has a distinct name from `frames_total` to prevent Prometheus double-counting.
 - Optional board/sensor data: `xiao_sense_microphone_rms_ratio`, `xiao_sense_camera_ready`, `xiao_sense_lora_radio_ready`, `esp32_temperature_celsius`, `esp32_humidity_percent`, `esp32_pressure_hectopascals`, `esp32_illuminance_lux`, `esp32_chip_temperature_celsius`.
 - lwIP (`FEAT_LWIP_STATS=1` ∧ lwIP stats enabled): `esp32_lwip_packets` (labels `protocol`, `direction`=`tx|rx`), `esp32_lwip_drops` (label `protocol`), `esp32_lwip_errors` (label `protocol`). Default off.
 
